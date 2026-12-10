@@ -1,0 +1,28 @@
+{
+  "name": "lumora",
+  "version": "1.0.0",
+  "description": "هذا الملف يحتوي على نموذج واجهات تفاعلي أولي لتطبيق LUMORA، يعمل محلياً في متصفح الهاتف أو الكمبيوتر دون تثبيت مكتبات.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Saifalbana/legendary-waddle.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Saifalbana/legendary-waddle/issues"
+  },
+  "homepage": "https://github.com/Saifalbana/legendary-waddle#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
+}

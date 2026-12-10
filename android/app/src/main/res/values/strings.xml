@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LUMORA</string>
+    <string name="title_activity_main">LUMORA</string>
+    <string name="package_name">com.saifalbanna.lumora</string>
+    <string name="custom_url_scheme">com.saifalbanna.lumora</string>
+</resources>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160626">
+<title>LUMORA — عالمك أجمل</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#10051d;--panel:#1d0b31;--panel2:#281044;--purple:#a52cff;--pink:#f05bff;--gold:#ffd36a;--muted:#c7b7d9;--line:#55227b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#4b1671 0,#180727 42%,#0c0415 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+header{padding:18px 18px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#130621eF;backdrop-filter:blur(14px);z-index:5;border-bottom:1px solid #55227b}
+.brand{font-size:25px;font-weight:900;letter-spacing:2px;color:var(--gold);text-shadow:0 0 18px #e9a8ff}.brand small{display:block;font-size:10px;letter-spacing:3px;color:#e7d4ff;text-align:center}
+.coins{border:1px solid #98612b;border-radius:22px;padding:8px 12px;color:var(--gold);background:#291638}
+main{padding:16px 14px 92px;max-width:760px;margin:auto}.hero{background:linear-gradient(135deg,#3b1261,#170827 60%,#48205b);border:1px solid #8b45ba;border-radius:22px;padding:20px;position:relative;overflow:hidden;box-shadow:0 12px 35px #0008}
+.hero:after{content:"✦";position:absolute;font-size:130px;color:#ffffff0b;left:10px;top:-20px}.hero h1{font-size:26px;margin:0 0 8px;color:var(--gold)}.hero p{margin:0;color:#eadcf7;line-height:1.8}.hero .cta{margin-top:16px}
+button{font:inherit;cursor:pointer;border:0}.gold{background:linear-gradient(135deg,#ffe7a1,#d99526);color:#301444;font-weight:800;border-radius:14px;padding:11px 18px;box-shadow:0 5px 18px #f5bb4b33}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px}.section-title h2{font-size:18px;margin:0}.section-title span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile,.room,.profile-card{background:linear-gradient(145deg,#2a1043,#170925);border:1px solid var(--line);border-radius:18px;padding:15px;min-height:108px}
+.tile{display:flex;align-items:center;gap:12px;text-align:right;color:white}.tile .ico{font-size:29px;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#6724a455;border:1px solid #a94cff66}.tile b{display:block}.tile small{color:var(--muted)}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.room{min-height:125px}.room .roomicon{font-size:25px}.room h3{margin:7px 0 4px;font-size:15px}.room p{margin:0;color:var(--muted);font-size:12px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#160925f2;backdrop-filter:blur(15px);border-top:1px solid #55227b;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom))}
+.bottom button{background:none;color:#c9b4dc;font-size:11px;display:grid;gap:3px;justify-items:center;min-width:55px}.bottom button strong{font-size:20px}.bottom button.active{color:var(--gold)}
+.page{display:none}.page.active{display:block}
+.card{background:linear-gradient(145deg,#28103f,#170925);border:1px solid #59267d;border-radius:20px;padding:18px;margin-bottom:13px}
+.wheel-wrap{display:grid;place-items:center;padding:10px}.wheel{width:min(75vw,280px);aspect-ratio:1;border-radius:50%;border:9px solid #f4c65e;background:conic-gradient(#8c31c6 0 45deg,#31104e 45deg 90deg,#b64ee0 90deg 135deg,#31104e 135deg 180deg,#8c31c6 180deg 225deg,#31104e 225deg 270deg,#b64ee0 270deg 315deg,#31104e 315deg);display:grid;place-items:center;box-shadow:0 0 28px #c14cff66;transition:transform 3s cubic-bezier(.12,.75,.15,1);position:relative}.wheel:before{content:"L";font-size:62px;font-weight:900;color:var(--gold);text-shadow:0 3px 12px #000}.pointer{font-size:30px;color:var(--gold);text-align:center;margin-bottom:-4px}
+.pyramid{display:grid;gap:8px;justify-items:center;margin:20px 0}.pyr-row{display:flex;gap:8px}.pyr-row button{width:48px;height:42px;border-radius:10px;background:linear-gradient(145deg,#7026a0,#31104e);border:1px solid #d18aff;color:#fff;font-weight:800}.pyr-row button.selected{background:var(--gold);color:#301444}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;background:#10051c;color:#fff;margin:8px 0;font:inherit}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#512078;color:#f4d8ff;font-size:11px;margin:3px}
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#f6d27a;color:#2b123c;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:20;max-width:90%;text-align:center}
+@media(min-width:600px){main{padding-top:24px}.grid{grid-template-columns:repeat(4,1fr)}.rooms{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">♛ LUMORA<small>CHAT • PLAY • CONNECT</small></div><div class="coins">🪙 <b id="coins">1250</b></div></header>
+<main>
+<section id="home" class="page active">
+ <div class="hero"><h1>عالمك أجمل مع لومورا ✨</h1><p>تواصل، العب، كوّن صداقات، واكتشف عالماً من الغرف الصوتية والألعاب والهدايا.</p><button class="gold cta" onclick="showPage('rooms')">اكتشف الغرف الآن ←</button></div>
+ <div class="section-title"><h2>اكتشف لومورا</h2><span>كل عالمك في مكان واحد</span></div>
+ <div class="grid">
+  <button class="tile" onclick="showPage('rooms')"><span class="ico">🎙️</span><span><b>الغرف الصوتية</b><small>تواصل مباشر</small></span></button>
+  <button class="tile" onclick="showPage('games')"><span class="ico">🎮</span><span><b>الألعاب</b><small>تحديات ممتعة</small></span></button>
+  <button class="tile" onclick="gift()"><span class="ico">🎁</span><span><b>الهدايا</b><small>أرسل هدية تجريبية</small></span></button>
+  <button class="tile" onclick="showPage('profile')"><span class="ico">👑</span><span><b>VIP</b><small>ملفك وإنجازاتك</small></span></button>
+ </div>
+ <div class="section-title"><h2>غرف مميزة</h2><span>تجربة توضيحية</span></div>
+ <div class="rooms">
+  <div class="room"><div class="roomicon">🎤 💜</div><h3>سهرة لومورا</h3><p>● 128 متصلاً · غرفة عامة</p></div>
+  <div class="room"><div class="roomicon">🎶 ✨</div><h3>أصدقاء السهر</h3><p>● 76 متصلاً · موسيقى وحديث</p></div>
+ </div>
+</section>
+<section id="rooms" class="page">
+ <div class="section-title"><h2>الغرف الصوتية</h2><span>نسخة تجريبية للواجهة</span></div>
+ <div class="card"><h2>🎙️ أنشئ غرفتك</h2><p class="muted">واجهة تجريبية؛ البث الصوتي المباشر يحتاج خادماً وخدمة صوت متصلة.</p><input id="roomname" placeholder="اسم الغرفة"><button class="gold" onclick="createRoom()">إنشاء غرفة تجريبية</button></div>
+ <div class="rooms" id="roomlist">
+  <div class="room"><div class="roomicon">👑</div><h3>الغرفة الملكية</h3><p>● 32 متصلاً</p><button class="gold" style="margin-top:10px" onclick="toast('هذه غرفة عرض تجريبية وليست اتصالاً صوتياً حقيقياً')">دخول</button></div>
+  <div class="room"><div class="roomicon">🌙</div><h3>ليالي لومورا</h3><p>● 18 متصلاً</p><button class="gold" style="margin-top:10px" onclick="toast('هذه غرفة عرض تجريبية وليست اتصالاً صوتياً حقيقياً')">دخول</button></div>
+ </div>
+</section>
+<section id="games" class="page">
+ <div class="section-title"><h2>مدينة الألعاب</h2><span>نقاط افتراضية مجانية</span></div>
+ <div class="card"><h2>🎡 عجلة الحظ</h2><p class="muted">للتسلية فقط: لا توجد رهانات أو أموال حقيقية أو سحب نقدي.</p><div class="wheel-wrap"><div class="pointer">▼</div><div id="wheel" class="wheel"></div></div><button class="gold" style="width:100%" onclick="spin()">أدر العجلة مجاناً</button><p id="wheelresult" class="muted" style="text-align:center"></p></div>
+ <div class="card"><h2>🔺 لعبة الأهرامات</h2><p class="muted">اختر حجراً من كل صف وحاول الوصول إلى القمة. لعبة مهارة وحظ بنقاط تجريبية مجانية.</p><div id="pyramid" class="pyramid"></div><button class="gold" style="width:100%" onclick="resetPyramid()">لعبة جديدة</button><p id="pyrresult" class="muted" style="text-align:center"></p></div>
+ <div class="grid">
+  <div class="tile"><span class="ico">🎲</span><span><b>لودو</b><small>قريباً</small></span></div>
+  <div class="tile"><span class="ico">🁫</span><span><b>دومينو</b><small>قريباً</small></span></div>
+  <div class="tile"><span class="ico">🃏</span><span><b>أونو</b><small>قريباً</small></span></div>
+  <div class="tile"><span class="ico">♟️</span><span><b>شطرنج</b><small>قريباً</small></span></div>
+ </div>
+</section>
+<section id="profile" class="page">
+ <div class="section-title"><h2>حسابي</h2><span>ملف تجريبي محلي</span></div>
+ <div class="profile-card" style="text-align:center"><div style="font-size:55px">👑</div><h2 id="username">ضيف لومورا</h2><span class="tag">عضو جديد</span><span class="tag">LUMORA</span><p class="muted">هذه بيانات تجريبية محفوظة على جهازك فقط.</p></div>
+ <div class="card"><h3>تخصيص الاسم</h3><input id="newname" placeholder="اكتب اسمك"><button class="gold" onclick="saveName()">حفظ الاسم</button></div>
+ <div class="card"><h3>🪙 رصيد النقاط</h3><h2 style="color:var(--gold)" id="profilecoins">1250</h2><p class="muted">نقاط افتراضية للعرض والتجربة وليست رصيداً مالياً.</p></div>
+ <div class="card"><h3>🛡️ الأمان والخصوصية</h3><p class="muted">قبل الإطلاق سنضيف تسجيل دخول آمن، بلاغات، حظر، ومراقبة للمحتوى.</p></div>
+</section>
+</main>
+<nav class="bottom">
+ <button class="active" data-page="home" onclick="showPage('home')"><strong>⌂</strong>الرئيسية</button>
+ <button data-page="rooms" onclick="showPage('rooms')"><strong>🎙</strong>الغرف</button>
+ <button data-page="games" onclick="showPage('games')"><strong>🎮</strong>الألعاب</button>
+ <button data-page="profile" onclick="showPage('profile')"><strong>♙</strong>حسابي</button>
+</nav>
+<div id="toast" class="toast"></div>
+<script>
+let balance=1250, spinning=false, pyramidLevel=0, chosen=[];
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0)}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600)}
+function updateCoins(){document.getElementById('coins').textContent=balance;document.getElementById('profilecoins').textContent=balance}
+function gift(){toast('🎁 وصلت هدية تجريبية! سيتم تفعيل إرسال الهدايا الحقيقي لاحقاً.')}
+function createRoom(){let name=document.getElementById('roomname').value.trim();if(!name){toast('اكتب اسم الغرفة أولاً');return}let el=document.createElement('div');el.className='room';el.innerHTML='<div class="roomicon">🎙️</div><h3></h3><p>● غرفة تجريبية · أنت المضيف</p>';el.querySelector('h3').textContent=name;document.getElementById('roomlist').prepend(el);document.getElementById('roomname').value='';toast('تم إنشاء بطاقة الغرفة التجريبية')}
+function spin(){if(spinning)return;spinning=true;let wheel=document.getElementById('wheel');let prize=[10,20,30,50,100,5,15,25][Math.floor(Math.random()*8)];wheel.style.transform='rotate('+(1440+Math.floor(Math.random()*360))+'deg)';setTimeout(()=>{document.getElementById('wheelresult').textContent='مبروك! ربحت '+prize+' نقطة افتراضية 🎉';balance+=prize;updateCoins();spinning=false},3100)}
+function drawPyramid(){let root=document.getElementById('pyramid');root.innerHTML='';for(let r=0;r<4;r++){let row=document.createElement('div');row.className='pyr-row';for(let c=0;c<=r;c++){let b=document.createElement('button');b.textContent=chosen[r]===c?'✓':'◆';b.classList.toggle('selected',chosen[r]===c);b.onclick=()=>pick(r,c);row.appendChild(b)}root.appendChild(row)}}
+function pick(r,c){if(r!==pyramidLevel){toast('اختر من الصف الحالي أولاً');return}chosen[r]=c;if(r===3){let win=Math.random()>.45;let msg=win?'وصلت إلى قمة الهرم! +40 نقطة 🎉':'انتهت الجولة، جرّب مرة أخرى';document.getElementById('pyrresult').textContent=msg;if(win){balance+=40;updateCoins()}pyramidLevel=4}else pyramidLevel++;drawPyramid()}
+function resetPyramid(){chosen=[];pyramidLevel=0;document.getElementById('pyrresult').textContent='';drawPyramid()}
+function saveName(){let n=document.getElementById('newname').value.trim();if(!n){toast('اكتب اسماً أولاً');return}document.getElementById('username').textContent=n;toast('تم تحديث الاسم على هذا الجهاز')}
+drawPyramid();updateCoins();
+</script>
+</body></html>
