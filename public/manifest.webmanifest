@@ -1,0 +1,10 @@
+{
+  "name": "LUMORA - عالمك أجمل",
+  "short_name": "LUMORA",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#10051d",
+  "theme_color": "#160626"
+}
