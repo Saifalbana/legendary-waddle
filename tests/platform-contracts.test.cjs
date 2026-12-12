@@ -226,3 +226,17 @@ test('PK battles, progression and payment settlement are server-authoritative', 
   assert.match(sql, /public\.apply_wallet_delta/);
   assert.match(sql, /revoke all on function public\.settle_payment_order/);
 });
+
+
+test('PK UI is connected to authenticated server-side battle RPCs', () => {
+  const html = read('src/index.html');
+  const platform = read('src/platform.js');
+  const sql = read('supabase/migrations/202612120013_lumora_pk_progression_payments.sql');
+  assert.match(html, /id="pk-create"/);
+  assert.match(html, /id="pk-join"/);
+  assert.match(html, /id="pk-start"/);
+  assert.match(platform, /rpc\("create_pk_battle"/);
+  assert.match(platform, /rpc\("join_pk_battle"/);
+  assert.match(platform, /rpc\("start_pk_battle"/);
+  assert.match(sql, /both teams must be full before start/);
+});
