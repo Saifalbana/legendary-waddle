@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, startDominoGame, getDominoState, playDominoTile, drawDominoTile
+  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -296,4 +296,45 @@ if (dominoDraw) dominoDraw.addEventListener("click", async () => {
     report("domino-status", state.result === "blocked" ? "اللعبة مغلقة بالتعادل." : "تم السحب أو تمرير الدور.");
     await refreshDominoBoard();
   } catch (error) { report("domino-status", error.message); }
+});
+
+const reportButton = byId("submit-report");
+if (reportButton) reportButton.addEventListener("click", async () => {
+  try {
+    const target = byId("report-target-user").value.trim() || null;
+    const room = byId("report-target-room").value.trim() || null;
+    if (!target && !room) throw new Error("أدخل معرّف المستخدم أو الغرفة");
+    const id = await submitReport(byId("report-category").value, byId("report-details").value.trim(), target, room);
+    report("report-status", "تم إرسال البلاغ للمراجعة. رقم البلاغ: " + id);
+  } catch (error) { report("report-status", "تعذر إرسال البلاغ: " + error.message); }
+});
+const agencyButton = byId("agency-apply");
+if (agencyButton) agencyButton.addEventListener("click", async () => {
+  try {
+    const id = await applyForAgency(byId("agency-name").value.trim());
+    report("agency-status", "تم استلام طلب الوكالة للمراجعة. الرقم: " + id);
+  } catch (error) { report("agency-status", "تعذر تقديم الطلب: " + error.message); }
+});
+const adminReportsButton = byId("admin-load-reports");
+if (adminReportsButton) adminReportsButton.addEventListener("click", async () => {
+  try {
+    const reports = await listOpenReports();
+    const root = byId("admin-report-list");
+    root.replaceChildren();
+    reports.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "room";
+      const details = document.createElement("p");
+      details.textContent = item.category + " · " + item.details + " · " + (item.target_user_id || item.room_id || "");
+      const resolve = document.createElement("button");
+      resolve.textContent = "إغلاق البلاغ";
+      resolve.addEventListener("click", async () => {
+        try { await reviewReport(item.id, "resolved"); row.remove(); }
+        catch (error) { report("admin-status", error.message); }
+      });
+      row.append(details, resolve);
+      root.append(row);
+    });
+    report("admin-status", "عدد البلاغات المفتوحة: " + reports.length);
+  } catch (error) { report("admin-status", "هذه الصفحة للمشرفين فقط: " + error.message); }
 });
