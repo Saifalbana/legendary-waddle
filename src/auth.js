@@ -316,3 +316,86 @@ export async function getLudoState(sessionId) {
   if (error) throw error;
   return data;
 }
+
+
+const AVATAR_BUCKET = 'lumora-avatars';
+const CHAT_MEDIA_BUCKET = 'lumora-chat-media';
+
+function validateMediaFile(file, { maxBytes, allowedTypes }) {
+  if (!file || typeof file !== 'object') throw new Error('الملف غير صالح');
+  if (!allowedTypes.includes(file.type)) throw new Error('نوع الملف غير مدعوم');
+  if (!Number.isFinite(file.size) || file.size <= 0 || file.size > maxBytes) {
+    throw new Error('حجم الملف غير مسموح');
+  }
+}
+
+function mediaExtension(file) {
+  const extensions = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'audio/webm': 'webm',
+    'audio/ogg': 'ogg',
+    'audio/mpeg': 'mp3',
+    'audio/mp4': 'm4a',
+    'audio/aac': 'aac'
+  };
+  return extensions[file.type];
+}
+
+export async function uploadProfileAvatar(file) {
+  validateMediaFile(file, {
+    maxBytes: 5 * 1024 * 1024,
+    allowedTypes: ['image/jpeg', 'image/png', 'image/webp']
+  });
+  const user = await getCurrentUser();
+  if (!user) throw new Error('يجب تسجيل الدخول');
+  const path = `${user.id}/${crypto.randomUUID()}.${mediaExtension(file)}`;
+  const { error: uploadError } = await supabase.storage
+    .from(AVATAR_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (uploadError) throw uploadError;
+
+  const { data } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .update({ avatar_url: data.publicUrl })
+    .eq('id', user.id);
+  if (profileError) {
+    await supabase.storage.from(AVATAR_BUCKET).remove([path]);
+    throw profileError;
+  }
+  return data.publicUrl;
+}
+
+export async function uploadConversationMedia(conversationId, file) {
+  validateMediaFile(file, {
+    maxBytes: 15 * 1024 * 1024,
+    allowedTypes: [
+      'image/jpeg', 'image/png', 'image/webp',
+      'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/aac'
+    ]
+  });
+  const user = await getCurrentUser();
+  if (!user) throw new Error('يجب تسجيل الدخول');
+  if (!conversationId) throw new Error('المحادثة غير محددة');
+  const path = `${conversationId}/${user.id}/${crypto.randomUUID()}.${mediaExtension(file)}`;
+  const { data, error } = await supabase.storage
+    .from(CHAT_MEDIA_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+  return {
+    path: data.path,
+    kind: file.type.startsWith('audio/') ? 'audio' : 'image'
+  };
+}
+
+export async function createConversationMediaUrl(path, expiresIn = 300) {
+  if (!path || typeof path !== 'string') throw new Error('مسار الملف غير صالح');
+  const ttl = Math.min(Math.max(Number(expiresIn) || 300, 60), 3600);
+  const { data, error } = await supabase.storage
+    .from(CHAT_MEDIA_BUCKET)
+    .createSignedUrl(path, ttl);
+  if (error) throw error;
+  return data.signedUrl;
+}
