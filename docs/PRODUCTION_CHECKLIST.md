@@ -3,7 +3,7 @@
 ## Release blockers
 
 - [ ] Create separate Supabase staging and production projects.
-- [ ] Apply migrations 001–004 in order in staging; validate every RLS policy using anon, user A, user B, agency manager, moderator, admin, and service role. The migrations have not yet been applied to a live Supabase project.
+- [ ] Apply migrations 001–005 in order in staging; validate every RLS policy using anon, user A, user B, agency manager, moderator, admin, and service role. The migrations have not yet been applied to a live Supabase project.
 - [ ] Review SQL policies with Supabase advisor and a security reviewer. Verify conversation creation/invites, room seat assignment, role promotion, game state writes, agency scoping, and admin role provisioning.
 - [ ] Extend server-side transactions for paid coin credit, refunds, VIP purchase, mission rewards, game entry fees, gift inventory delivery, and payouts. The current gift-send RPC debits paid coins atomically but is not a full creator revenue/settlement system.
 - [ ] Integrate a payment provider available to the operating business; verify webhook signatures and payment state server-side. Never trust client payment success.
