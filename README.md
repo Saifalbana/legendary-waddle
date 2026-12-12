@@ -22,7 +22,7 @@
 4. `supabase/migrations/202612120004_lumora_access_hardening.sql` — تشديد الصلاحيات وتسجيل المستخدمين وطلبات الصداقة.
 5. `supabase/migrations/202612120005_seed_gift_catalog.sql` — هدايا البداية وأسعارها بالكونزات.
 
-طبّق المايغريشن 001–015 بالترتيب الرقمي على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
+طبّق المايغريشن 001–017 بالترتيب الرقمي على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
 
 طبّق المايغريشن على مشروع Supabase تجريبي أولاً بعد مراجعة السياسات، ثم اختبرها بحسابات منفصلة قبل أي بيانات حقيقية.
 
@@ -54,7 +54,11 @@
 
 `npm test` يشغّل اختبارات عقود أساسية. GitHub Actions مُعد لتشغيل الاختبارات وبناء الويب وAPK تجريبي عند دفع تغييرات فرع التطوير أو فتح طلب دمج. آخر تشغيل موثق رقم `49015531545` نجح في اختبارات العقود وبناء الويب ومزامنة Capacitor وبناء Android debug APK ورفع ملف APK. هذا لا يغني عن اختبارات قاعدة البيانات والأجهزة الحقيقية.
 
-## تشغيل الواجهة
+## إعداد Supabase وتشغيل الواجهة
+1. انسخ `.env.example` إلى `.env.local`.
+2. ضع `VITE_SUPABASE_URL` و`VITE_SUPABASE_PUBLISHABLE_KEY` من إعدادات مشروع Supabase. لا تستخدم service-role key في تطبيق العميل.
+3. طبّق migrations 001–017 بالترتيب على مشروع Supabase تجريبي واختبر الصلاحيات قبل الإنتاج.
+
 ```sh
 npm install
 npm run dev
@@ -107,3 +111,7 @@ Migration 012 adds Supabase Storage buckets and policies for public avatars and 
 Migration 016 adds a staff-only wallet adjustment RPC and an admin panel to grant or deduct paid, Ludo, or Domino coins for any account (including hosts). Adjustments use the existing wallet ledger, require a reason, enforce idempotency, and write an audit-log entry. The target is selected by account UUID. This requires applying the migration to Supabase before the control becomes usable.
 
 Migration 017 adds a staff-only account search by username or display name (up to 20 matches) so administrators can select the target account before adjusting its wallet.
+
+
+## إدارة أرصدة المستخدمين والمضيفين
+تتضمن لوحة الإدارة بحثاً بالاسم أو اسم المستخدم، ثم منح أو خصم paid_coins أو ludo_coins أو domino_coins لأي حساب. يتطلب ذلك migrations 016 و017 ودور owner أو super_admin أو admin. كل تعديل يمر عبر دفتر المحفظة ويُسجل في audit_logs مع سبب العملية.
