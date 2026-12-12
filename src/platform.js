@@ -1,7 +1,7 @@
 import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
-  requestLiveKitToken, createGameSession, createDirectConversation,
+  requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
   sendChatMessage, listGiftCatalog, sendPaidGift
 } from "./auth.js";
 
@@ -136,3 +136,13 @@ if (byId("gift-send")) byId("gift-send").addEventListener("click", async () => {
 
 refreshLiveRooms().catch(error => report("live-room-status", error.message));
 loadGiftCatalog();
+
+const joinGameButton = byId("join-game-session");
+if (joinGameButton) joinGameButton.addEventListener("click", async () => {
+  try {
+    const sessionId = byId("game-session-id").value.trim();
+    if (!sessionId) throw new Error("أدخل معرّف الجلسة");
+    const seat = await joinGameSession(sessionId);
+    report("game-session-status", "انضممت إلى الجلسة في المقعد رقم " + seat);
+  } catch (error) { report("game-session-status", "تعذر الانضمام: " + error.message); }
+});
