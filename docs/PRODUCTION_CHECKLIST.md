@@ -2,20 +2,46 @@
 
 ## Release blockers
 
-- [ ] Create separate Supabase staging and production projects.
-- [ ] Apply migrations 001–005 in order in staging; validate every RLS policy using anon, user A, user B, agency manager, moderator, admin, and service role. The migrations have not yet been applied to a live Supabase project.
-- [ ] Review SQL policies with Supabase advisor and a security reviewer. Verify conversation creation/invites, room seat assignment, role promotion, game state writes, agency scoping, and admin role provisioning.
-- [ ] Extend server-side transactions for paid coin credit, refunds, VIP purchase, mission rewards, game entry fees, gift inventory delivery, and payouts. The current gift-send RPC debits paid coins atomically but is not a full creator revenue/settlement system.
-- [ ] Integrate a payment provider available to the operating business; verify webhook signatures and payment state server-side. Never trust client payment success.
-- [ ] Configure LiveKit secrets and deploy the token function; the client connection and microphone controls are wired, but real deployment, device tests, reconnect handling, and host/speaker/listener permission tests remain.
-- [ ] Enable Supabase Realtime for the messages table and test subscriptions, add secure media upload/storage policies, moderation, block/report flows, and push notifications. Direct conversation creation, text sending, history loading, and realtime subscription code are wired.
-- [ ] Implement authoritative game servers/state validation and playable boards for Ludo, Domino, Dice, RPS, Slot, Match-3, Uno, and Chess. Session creation/joining is wired for Ludo/Domino only; keep free Ludo/Domino balances separate from paid coins.
-- [ ] Build agency onboarding/approval, agency-scoped reports, PK teams, host activity accounting, commissions, and payout eligibility.
-- [ ] Build owner/admin/moderator dashboards with least-privilege permissions and audit trails.
-- [ ] Add rate limits, abuse controls, account deletion/export flows, privacy policy, terms, age controls, backups, monitoring, and incident response.
-- [ ] Add automated unit/integration/e2e tests, dependency scanning, Android signing, release workflow, and real-device QA.
-- [ ] Validate localization, accessibility, poor-network behavior, reconnect flows, and Android lifecycle/audio permissions.
+- [ ] Create separate Supabase staging and production projects; configure project URLs and public anon keys for each environment.
+- [ ] Apply migrations 001–011 in numeric order in staging, including the gift repair, social graph, Ludo, Domino, reports/agencies/admin migrations. Record the applied versions and validate rollback/recovery procedures.
+- [ ] Run PostgreSQL integration tests against a real Supabase-compatible database. Contract tests and successful web/APK builds do not prove that SQL migrations, RLS policies, RPCs, or realtime behavior work at runtime.
+- [ ] Validate every RLS policy and RPC using anon, user A, user B, room host, room member, agency manager, moderator, admin, owner, and service role. Test cross-user and cross-agency access explicitly.
+- [ ] Review SQL functions for SECURITY DEFINER safety, fixed search_path, authorization checks, transaction boundaries, race conditions, idempotency, and least privilege. Obtain an independent security review before production.
+- [ ] Complete Ludo rules validation: legal moves, safe squares, captures, home-lane entry, exact finish, extra turns, blocked/no-legal-move handling, player seat order, and concurrent requests. Add multiplayer state refresh/realtime and board UI tests.
+- [ ] Complete Domino rules validation: turn ownership, legal placement on either end, doubles, draw/pass rules, blocked games, scoring/winner selection, private-hand isolation, and concurrent play. Add multiplayer state refresh/realtime and UI tests.
+- [ ] Extend server-side ledger transactions for paid-coin credit, refunds, VIP purchases, mission rewards, game entry fees, inventory delivery, creator earnings, commissions, and payouts. Keep paid_coins, ludo_coins, and domino_coins isolated with separate auditable transaction types.
+- [ ] Integrate a payment provider available to the operating business; verify webhook signatures and payment state server-side, use idempotency keys, and implement refunds/disputes. Never trust client payment success.
+- [ ] Configure LiveKit secrets and deploy the token function. Test host/moderator/speaker/listener grants, microphone permissions, reconnects, network loss, Android lifecycle, and real devices.
+- [ ] Configure Supabase Storage buckets and strict upload/read policies for profile photos, chat images, and voice messages. Add file-size/type validation, moderation, retention, and deletion flows.
+- [ ] Verify Supabase Realtime publication and subscriptions for private messages, rooms, game state, and relevant notifications; enforce authorization on every channel.
+- [ ] Complete profiles, follow/friend/block controls, privacy settings, account deletion/export, and secure media handling.
+- [ ] Implement and test PK team creation, 4v4/8v8 membership, battle state, scoring, settlement, and moderation.
+- [ ] Implement remaining game engines and client experiences (Dice, Rock-Paper-Scissors, Slot, Match-3, and any additional games confirmed in the product scope). Do not mark a game complete based on a menu item or placeholder.
+- [ ] Complete gift inventory/backpack, animated gift assets, gift history, creator earnings, and settlement/reconciliation.
+- [ ] Complete VIP/SVIP entitlements, levels/XP, badges, frames, achievements, leaderboards, daily/weekly missions, events, and reward abuse prevention.
+- [ ] Build agency-scoped host management, activity/hour accounting, daily/weekly/monthly reports, goals, commissions, reward eligibility, and payout controls.
+- [ ] Complete owner/admin/moderator dashboards with least-privilege staff provisioning, bans/appeals, pricing/catalog controls, wallet adjustments with audit, announcements, analytics, and immutable audit trails.
+- [ ] Add rate limits, abuse controls, privacy policy, terms, age controls, backups, monitoring, alerting, and incident response.
+- [ ] Add automated unit/integration/e2e tests, dependency and secret scanning, Android signing, a release workflow, and real-device QA.
+- [ ] Validate Arabic localization, accessibility, poor-network behavior, reconnect flows, and Android audio/storage/notification permissions.
 
-## Secrets
+## Verified CI artifact
 
-Never commit .env files, Supabase service-role keys, LiveKit API secrets, payment secrets, signing keys, or webhook secrets. Use Supabase secrets and GitHub Actions secrets where appropriate.\n## Current branch implementation notes\n\n- Room create/list/join and room lifecycle RPCs are present; LiveKit token issuance and client connection code are present but require external secrets and deployment.\n- Direct one-to-one conversation creation and text sending are present; no realtime listener or media upload flow yet.\n- Gift catalog listing and paid-coin debit for gift sending are present; seed gift catalogue records and validate with concurrent transaction tests.\n- Ludo/Domino session creation and joining are present; no actual game rules/state engine, turn validation, or game-specific wallet ledger has been implemented.\n- Do not describe the app as production-ready until every release blocker above is closed and CI/device testing succeeds.\n
+- [x] GitHub Actions run `49015531545` on `feature/lumora-platform-foundation` completed successfully: web contract tests, web build, Capacitor Android sync, Android debug APK build, and artifact upload.
+- [x] Artifact `LUMORA-APK` was downloaded and its ZIP contents and SHA-256 digest were verified. This is a debug APK, not a signed production release.
+- [ ] Install and test the debug APK on physical Android devices; validate login, permissions, navigation, chat, room flows, and game interactions.
+
+## External configuration and secrets
+
+Never commit `.env` files, Supabase service-role keys, LiveKit API secrets, payment secrets, Android signing keys, or webhook secrets. Use Supabase secrets and GitHub Actions secrets where appropriate. The LiveKit token function, payment webhooks, and production app configuration are not deployed merely because their source code exists.
+
+## Current implementation boundaries
+
+- Database migrations 001–011 and client code are present on the development branch; they have not been applied to a live Supabase project or validated with real PostgreSQL integration tests.
+- Room creation/list/join, LiveKit token issuance source, and client microphone controls are present; real LiveKit deployment, secrets, device tests, and permission verification remain.
+- Direct conversation creation, text sending, history loading, and client realtime subscription code are present; storage/media upload, notifications, and production realtime authorization still need validation.
+- Gift catalogue and atomic paid-coin gift debit are present; complete creator revenue, settlement, refunds, inventory delivery, and concurrent transaction tests remain.
+- Ludo and Domino have initial server-side game logic and client panels; comprehensive rule coverage, multiplayer synchronization, runtime integration tests, and UI/device QA remain.
+- Reports and agency application/review workflows are present; full agency-scoped operations, host accounting, commissions, and payout eligibility remain.
+- No production payment provider, production LiveKit deployment, signed release APK, independent security review, or production Supabase deployment is confirmed.
+- Do not describe the app as production-ready until every release blocker above is closed and CI, database, security, and device testing succeeds.
