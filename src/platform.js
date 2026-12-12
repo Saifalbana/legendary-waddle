@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, sendConversationMediaMessage, createConversationMediaUrl, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication, adminAdjustWallet
+  sendChatMessage, sendConversationMediaMessage, createConversationMediaUrl, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication, adminAdjustWallet, adminSearchWalletTargets
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -455,6 +455,28 @@ if (adminAgenciesButton) adminAgenciesButton.addEventListener("click", async () 
   } catch (error) { report("admin-status", "هذه القائمة للمشرفين فقط: " + error.message); }
 });
 
+
+const adminWalletSearchButton = byId("admin-wallet-search");
+if (adminWalletSearchButton) adminWalletSearchButton.addEventListener("click", async () => {
+  try {
+    const matches = await adminSearchWalletTargets(byId("admin-wallet-search-query").value);
+    const root = byId("admin-wallet-search-results");
+    root.replaceChildren();
+    matches.forEach(user => {
+      const choose = document.createElement("button");
+      choose.type = "button";
+      choose.textContent = user.display_name + " (@" + user.username + ") · " + (user.roles || []).join(", ");
+      choose.addEventListener("click", () => {
+        byId("admin-wallet-user").value = user.user_id;
+        report("admin-wallet-status", "تم اختيار الحساب @" + user.username);
+      });
+      root.append(choose);
+    });
+    report("admin-wallet-status", "نتائج البحث: " + matches.length);
+  } catch (error) {
+    report("admin-wallet-status", "تعذر البحث عن الحساب: " + error.message);
+  }
+});
 
 const adminWalletButton = byId("admin-wallet-adjust");
 if (adminWalletButton) adminWalletButton.addEventListener("click", async () => {
