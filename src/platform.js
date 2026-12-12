@@ -1,3 +1,4 @@
+import { supabase } from "./supabase.js";
 import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
@@ -5,7 +6,8 @@ import {
   sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift
 } from "./auth.js";
 
-let activeConversationId = null;\nlet messageChannel = null;
+let activeConversationId = null;
+let messageChannel = null;
 let liveKitRoom = null;
 const byId = (id) => document.getElementById(id);
 const report = (id, message) => { if (byId(id)) byId(id).textContent = message; };
@@ -134,7 +136,29 @@ if (byId("gift-send")) byId("gift-send").addEventListener("click", async () => {
   } catch (error) { report("gift-status", "تعذر إرسال الهدية: " + error.message); }
 });
 
-async function refreshConversationMessages() {\n  if (!activeConversationId || !byId("chat-messages")) return;\n  try {\n    const messages = await listConversationMessages(activeConversationId);\n    const root = byId("chat-messages");\n    root.replaceChildren();\n    for (const message of messages) {\n      const item = document.createElement("p");\n      item.textContent = message.body || (message.kind === "image" ? "صورة" : "رسالة مرفقة");\n      item.className = "muted";\n      root.append(item);\n    }\n  } catch (error) { report("chat-status", error.message); }\n}\n\nif (byId("friend-request-send")) byId("friend-request-send").addEventListener("click", async () => {\n  try {\n    const result = await sendFriendRequest(byId("friend-user-id").value.trim());\n    report("friend-status", "تم إرسال طلب الصداقة: " + result.id);\n  } catch (error) { report("friend-status", "تعذر إرسال الطلب: " + error.message); }\n});\n\nrefreshLiveRooms().catch(error => report("live-room-status", error.message));
+async function refreshConversationMessages() {
+  if (!activeConversationId || !byId("chat-messages")) return;
+  try {
+    const messages = await listConversationMessages(activeConversationId);
+    const root = byId("chat-messages");
+    root.replaceChildren();
+    for (const message of messages) {
+      const item = document.createElement("p");
+      item.textContent = message.body || (message.kind === "image" ? "صورة" : "رسالة مرفقة");
+      item.className = "muted";
+      root.append(item);
+    }
+  } catch (error) { report("chat-status", error.message); }
+}
+
+if (byId("friend-request-send")) byId("friend-request-send").addEventListener("click", async () => {
+  try {
+    const result = await sendFriendRequest(byId("friend-user-id").value.trim());
+    report("friend-status", "تم إرسال طلب الصداقة: " + result.id);
+  } catch (error) { report("friend-status", "تعذر إرسال الطلب: " + error.message); }
+});
+
+refreshLiveRooms().catch(error => report("live-room-status", error.message));
 loadGiftCatalog();
 
 const joinGameButton = byId("join-game-session");
