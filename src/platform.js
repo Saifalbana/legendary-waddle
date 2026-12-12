@@ -99,6 +99,8 @@ for (const [buttonId, gameKey] of [["create-ludo", "ludo"], ["create-domino", "d
 if (byId("chat-create")) byId("chat-create").addEventListener("click", async () => {
   try {
     activeConversationId = await createDirectConversation(byId("chat-user-id").value.trim());
+    await subscribeToConversation();
+    await refreshConversationMessages();
     report("chat-status", "تم فتح المحادثة: " + activeConversationId);
   } catch (error) { report("chat-status", "تعذر فتح المحادثة: " + error.message); }
 });
@@ -109,6 +111,7 @@ if (byId("chat-send")) byId("chat-send").addEventListener("click", async () => {
     if (!body) throw new Error("اكتب رسالة أولاً");
     await sendChatMessage(activeConversationId, body);
     byId("chat-body").value = "";
+    await refreshConversationMessages();
     report("chat-status", "تم إرسال الرسالة.");
   } catch (error) { report("chat-status", "تعذر إرسال الرسالة: " + error.message); }
 });
@@ -136,6 +139,22 @@ if (byId("gift-send")) byId("gift-send").addEventListener("click", async () => {
     report("gift-status", "تم إرسال الهدية. رقم العملية: " + transferId);
   } catch (error) { report("gift-status", "تعذر إرسال الهدية: " + error.message); }
 });
+
+async function subscribeToConversation() {
+  if (messageChannel) {
+    await supabase.removeChannel(messageChannel);
+    messageChannel = null;
+  }
+  if (!activeConversationId) return;
+  messageChannel = supabase.channel("conversation-" + activeConversationId)
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "messages",
+      filter: "conversation_id=eq." + activeConversationId
+    }, () => refreshConversationMessages())
+    .subscribe();
+}
 
 async function refreshConversationMessages() {
   if (!activeConversationId || !byId("chat-messages")) return;
