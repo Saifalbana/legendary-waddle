@@ -71,3 +71,11 @@ test('platform UI connects to actual service helpers rather than demo room cards
   assert.match(platform, /createDirectConversation/);
   assert.match(platform, /sendPaidGift/);
 });
+
+test('gift seed migration provides a starter catalogue without touching wallet balances', () => {
+  const sql = read('supabase/migrations/202612120005_seed_gift_catalog.sql');
+  assert.match(sql, /وردة لومورا/);
+  assert.match(sql, /تاج ملكي/);
+  assert.match(sql, /coin_price/);
+  assert.doesNotMatch(sql, /wallets|wallet_transactions/);
+});
