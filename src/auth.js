@@ -67,3 +67,58 @@ export async function requestLiveKitToken(roomName) {
   };
 }
 
+export async function createLiveRoom({ title, description = "", maxSeats = 8, isPrivate = false }) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("يجب تسجيل الدخول لإنشاء غرفة");
+  const { data, error } = await supabase
+    .from("rooms")
+    .insert({
+      owner_id: user.id,
+      title: title.trim(),
+      description,
+      max_seats: maxSeats,
+      is_private: isPrivate
+    })
+    .select("id,title,status,max_seats,is_private,created_at")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function listLiveRooms() {
+  const { data, error } = await supabase
+    .from("rooms")
+    .select("id,title,description,status,max_seats,is_private,created_at")
+    .in("status", ["scheduled", "live"])
+    .eq("is_private", false)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function joinLiveRoom(roomId) {
+  const { error } = await supabase.rpc("join_public_room", { p_room_id: roomId });
+  if (error) throw error;
+}
+
+export async function setLiveRoomStatus(roomId, status) {
+  if (!["live", "ended"].includes(status)) throw new Error("حالة غرفة غير صالحة");
+  const { error } = await supabase.rpc("set_room_status", {
+    p_room_id: roomId,
+    p_status: status
+  });
+  if (error) throw error;
+}
+
+export async function manageLiveRoomMember(roomId, userId, role, seatNumber = null) {
+  if (!["host", "moderator", "speaker", "listener"].includes(role)) {
+    throw new Error("صلاحية عضو غير صالحة");
+  }
+  const { error } = await supabase.rpc("manage_room_member", {
+    p_room_id: roomId,
+    p_user_id: userId,
+    p_role: role,
+    p_seat_number: seatNumber
+  });
+  if (error) throw error;
+}
