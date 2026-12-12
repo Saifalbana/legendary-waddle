@@ -73,3 +73,6 @@ Never commit `.env` files, Supabase service-role keys, LiveKit API secrets, paym
 - [x] Add the administration panel and client RPC handler.
 - [ ] Apply migration 016 to Supabase staging and test owner/admin authorization, non-staff denial, all wallet kinds, insufficient-balance rejection, and duplicate/conflicting idempotency keys.
 - [ ] Add account search by username/display name in a paginated staff-only RPC; current control accepts the target account UUID.
+
+- [x] Add staff-only paginated-by-limit account lookup (maximum 20 matches) by username/display name for selecting wallet adjustment targets.
+- [ ] Apply migration 017 to Supabase staging and verify staff-only search and privacy of results.
