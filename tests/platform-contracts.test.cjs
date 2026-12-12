@@ -347,3 +347,13 @@ test('new-user provisioning generates valid unique usernames and creates default
   assert.match(sql, /'ludo_coins', 100/);
   assert.match(sql, /'domino_coins', 100/);
 });
+
+
+test('block relationship helper cannot be used to probe another account', () => {
+  const sql = read('supabase/migrations/202612120019_lumora_block_probe_guard.sql');
+  assert.match(sql, /auth\\.uid\\(\\) is null or p_user_id is distinct from auth\\.uid\\(\\)/);
+  assert.match(sql, /then false/);
+  assert.match(sql, /cm\\.user_id <> auth\\.uid\\(\\)/);
+  assert.match(sql, /revoke all on function public\\.conversation_has_blocked_peer\\(uuid, uuid\\) from public, anon/);
+  assert.match(sql, /grant execute on function public\\.conversation_has_blocked_peer\\(uuid, uuid\\) to authenticated/);
+});
