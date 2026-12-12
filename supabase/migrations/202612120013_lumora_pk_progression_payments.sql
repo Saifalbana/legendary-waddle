@@ -46,6 +46,15 @@ create table public.payment_orders (
 );
 create index payment_orders_user_created_idx on public.payment_orders(user_id,created_at desc);
 
+create table public.pk_score_events (
+  id uuid primary key default gen_random_uuid(),
+  battle_id uuid not null references public.pk_battles(id) on delete cascade,
+  team smallint not null check(team in (1,2)),
+  points bigint not null check(points > 0),
+  idempotency_key text not null unique,
+  created_at timestamptz not null default now()
+);
+
 create table public.progression_events (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id),
@@ -61,6 +70,7 @@ alter table public.pk_battles enable row level security;
 alter table public.pk_battle_members enable row level security;
 alter table public.payment_orders enable row level security;
 alter table public.progression_events enable row level security;
+alter table public.pk_score_events enable row level security;
 
 create policy "PK battles visible to authenticated users" on public.pk_battles
  for select to authenticated using (true);
@@ -70,6 +80,8 @@ create policy "users view own payment orders" on public.payment_orders
  for select to authenticated using (user_id=auth.uid());
 create policy "users view own progression events" on public.progression_events
  for select to authenticated using (user_id=auth.uid());
+create policy "PK score events visible to authenticated users" on public.pk_score_events
+ for select to authenticated using (exists(select 1 from public.pk_battle_members m where m.battle_id=battle_id and m.user_id=auth.uid()));
 
 create or replace function public.create_pk_battle(p_team_size smallint)
 returns uuid language plpgsql security definer set search_path=public
@@ -83,6 +95,24 @@ begin
  values(battle_id,auth.uid(),1,1);
  return battle_id;
 end $$;
+
+create or replace function public.start_pk_battle(p_battle_id uuid)
+returns void language plpgsql security definer set search_path=public
+as $
+declare battle_row public.pk_battles%rowtype; team_a integer; team_b integer;
+begin
+ if auth.uid() is null then raise exception 'authentication required'; end if;
+ select * into battle_row from public.pk_battles where id=p_battle_id for update;
+ if not found or battle_row.created_by<>auth.uid() or battle_row.status<>'waiting' then
+   raise exception 'only the battle creator can start a waiting battle';
+ end if;
+ select count(*) filter(where team=1),count(*) filter(where team=2)
+ into team_a,team_b from public.pk_battle_members where battle_id=p_battle_id;
+ if team_a<>battle_row.team_size or team_b<>battle_row.team_size then
+   raise exception 'both teams must be full before start';
+ end if;
+ update public.pk_battles set status='live',starts_at=now() where id=p_battle_id;
+end $;
 
 create or replace function public.join_pk_battle(p_battle_id uuid,p_team smallint)
 returns void language plpgsql security definer set search_path=public
@@ -110,18 +140,15 @@ begin
  if p_team not in (1,2) or p_points<=0 or p_points>1000000 or p_idempotency_key is null then
    raise exception 'invalid score event';
  end if;
- if exists(select 1 from public.wallet_transactions where idempotency_key='pk-score:'||p_idempotency_key) then return; end if;
+ insert into public.pk_score_events(battle_id,team,points,idempotency_key)
+ values(p_battle_id,p_team,p_points,p_idempotency_key) on conflict(idempotency_key) do nothing;
+ if not found then return; end if;
  update public.pk_battles set
    team_a_score=team_a_score+case when p_team=1 then p_points else 0 end,
    team_b_score=team_b_score+case when p_team=2 then p_points else 0 end
  where id=p_battle_id and status='live';
  if not found then raise exception 'battle is not live'; end if;
- -- Durable idempotency record independent from coin wallets.
- insert into public.progression_events(user_id,event_key,xp_awarded,reference_id,idempotency_key)
- select created_by,'pk_score_event',1,p_battle_id::text,'pk-score:'||p_idempotency_key
- from public.pk_battles where id=p_battle_id
- on conflict(idempotency_key) do nothing;
-end $$;
+end $;
 
 create or replace function public.award_user_xp(
  p_user_id uuid,p_xp bigint,p_event_key text,p_reference_id text,p_idempotency_key text
@@ -145,6 +172,24 @@ begin
  if not found then raise exception 'profile not found'; end if;
  return new_level;
 end $$;
+
+create or replace function public.grant_membership(
+ p_user_id uuid,p_tier text,p_duration_days integer,p_reference text
+) returns uuid language plpgsql security definer set search_path=public
+as $
+declare membership_id uuid;
+begin
+ if auth.role()<>'service_role' then raise exception 'service role required'; end if;
+ if p_tier not in ('vip','svip') or p_duration_days not between 1 and 3650 then
+   raise exception 'invalid membership grant';
+ end if;
+ update public.memberships set status='expired'
+ where user_id=p_user_id and status='active' and (ends_at is null or ends_at<=now());
+ insert into public.memberships(user_id,tier,starts_at,ends_at,status)
+ values(p_user_id,p_tier,now(),now()+make_interval(days=>p_duration_days),'active')
+ returning id into membership_id;
+ return membership_id;
+end $;
 
 -- Payment order creation and settlement are server-only; never expose a client-side "paid" switch.
 create or replace function public.create_payment_order(
@@ -183,13 +228,17 @@ end $$;
 
 revoke all on function public.create_pk_battle(smallint) from public,anon;
 revoke all on function public.join_pk_battle(uuid,smallint) from public,anon;
+revoke all on function public.start_pk_battle(uuid) from public,anon;
 grant execute on function public.create_pk_battle(smallint) to authenticated;
 grant execute on function public.join_pk_battle(uuid,smallint) to authenticated;
+grant execute on function public.start_pk_battle(uuid) to authenticated;
 revoke all on function public.record_pk_score(uuid,smallint,bigint,text) from public,anon,authenticated;
 revoke all on function public.award_user_xp(uuid,bigint,text,text,text) from public,anon,authenticated;
 revoke all on function public.create_payment_order(uuid,text,text,bigint,bigint,text) from public,anon,authenticated;
+revoke all on function public.grant_membership(uuid,text,integer,text) from public,anon,authenticated;
 revoke all on function public.settle_payment_order(uuid,text) from public,anon,authenticated;
 grant execute on function public.record_pk_score(uuid,smallint,bigint,text) to service_role;
 grant execute on function public.award_user_xp(uuid,bigint,text,text,text) to service_role;
 grant execute on function public.create_payment_order(uuid,text,text,bigint,bigint,text) to service_role;
+grant execute on function public.grant_membership(uuid,text,integer,text) to service_role;
 grant execute on function public.settle_payment_order(uuid,text) to service_role;
