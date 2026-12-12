@@ -319,3 +319,18 @@ test('Staff wallet account search is permission-gated and connected to account s
   assert.match(html, /id="admin-wallet-search-query"/);
   assert.match(html, /id="admin-wallet-search-results"/);
 });
+
+
+test('LiveKit token endpoint requires secure transport, configured secrets, UUID rooms and exact app origin', () => {
+  const edge = read('supabase/functions/livekit-token/index.ts');
+  assert.match(edge, /APP_ORIGIN/);
+  assert.match(edge, /Origin not allowed/);
+  assert.match(edge, /LIVEKIT_API_SECRET/);
+  assert.match(edge, /protocol !== "wss:"/);
+  assert.match(edge, /Invalid room id/);
+  assert.match(edge, /room\.status !== "live"/);
+  assert.match(edge, /membershipError \|\| !membership/);
+  assert.match(edge, /ttl: "15m"/);
+  assert.match(edge, /canPublish: \["host", "moderator", "speaker"\]/);
+  assert.match(edge, /Request body too large/);
+});
