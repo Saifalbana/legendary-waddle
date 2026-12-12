@@ -209,3 +209,29 @@ export async function respondFriendRequest(friendshipId, accept) {
   });
   if (error) throw error;
 }
+
+export async function followUser(targetUserId) {
+  const { error } = await supabase.rpc("follow_user", { p_target_user: targetUserId });
+  if (error) throw error;
+}
+
+export async function unfollowUser(targetUserId) {
+  const { error } = await supabase.rpc("unfollow_user", { p_target_user: targetUserId });
+  if (error) throw error;
+}
+
+export async function blockUser(targetUserId) {
+  const { error } = await supabase.rpc("block_user", { p_target_user: targetUserId });
+  if (error) throw error;
+}
+
+export async function unblockUser(targetUserId) {
+  const { error } = await supabase.rpc("unblock_user", { p_target_user: targetUserId });
+  if (error) throw error;
+}
+
+export async function getProfileSocialCounts(profileId) {
+  const { data, error } = await supabase.rpc("get_profile_social_counts", { p_profile_id: profileId });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] : data;
+}
