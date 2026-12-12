@@ -105,3 +105,5 @@ Migration 012 adds Supabase Storage buckets and policies for public avatars and 
 
 
 Migration 016 adds a staff-only wallet adjustment RPC and an admin panel to grant or deduct paid, Ludo, or Domino coins for any account (including hosts). Adjustments use the existing wallet ledger, require a reason, enforce idempotency, and write an audit-log entry. The target is selected by account UUID. This requires applying the migration to Supabase before the control becomes usable.
+
+Migration 017 adds a staff-only account search by username or display name (up to 20 matches) so administrators can select the target account before adjusting its wallet.
