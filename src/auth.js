@@ -251,3 +251,26 @@ export async function moveLudoToken(sessionId, tokenIndex) {
   if (error) throw error;
   return data;
 }
+
+export async function startDominoGame(sessionId) {
+  const { data, error } = await supabase.rpc("start_domino_game", { p_session_id: sessionId });
+  if (error) throw error;
+  return data;
+}
+export async function getDominoState(sessionId) {
+  const { data, error } = await supabase.rpc("get_domino_state", { p_session_id: sessionId });
+  if (error) throw error;
+  return data;
+}
+export async function playDominoTile(sessionId, tileIndex, side = "right", flip = false) {
+  const { data, error } = await supabase.rpc("play_domino_tile", {
+    p_session_id: sessionId, p_tile_index: tileIndex, p_side: side, p_flip: flip
+  });
+  if (error) throw error;
+  return data;
+}
+export async function drawDominoTile(sessionId) {
+  const { data, error } = await supabase.rpc("draw_domino_tile", { p_session_id: sessionId });
+  if (error) throw error;
+  return data;
+}
