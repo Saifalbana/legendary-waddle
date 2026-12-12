@@ -298,3 +298,15 @@ export async function reviewReport(reportId, status, note = "") {
   });
   if (error) throw error;
 }
+
+export async function listPendingAgencyApplications() {
+  const { data, error } = await supabase.rpc("list_pending_agency_applications");
+  if (error) throw error;
+  return data ?? [];
+}
+export async function reviewAgencyApplication(agencyId, approve, note = "") {
+  const { error } = await supabase.rpc("review_agency_application", {
+    p_agency_id: agencyId, p_approve: Boolean(approve), p_note: note
+  });
+  if (error) throw error;
+}
