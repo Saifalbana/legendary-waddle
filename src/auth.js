@@ -151,6 +151,7 @@ export async function createDirectConversation(otherUserId) {
 export async function sendChatMessage(conversationId, body) {
   const user = await getCurrentUser();
   if (!user) throw new Error("يجب تسجيل الدخول");
+  if (!conversationId || !body?.trim()) throw new Error("المحادثة والرسالة مطلوبتان");
   const { data, error } = await supabase.from("messages").insert({
     conversation_id: conversationId,
     sender_id: user.id,
@@ -158,6 +159,27 @@ export async function sendChatMessage(conversationId, body) {
     body: body.trim()
   }).select("id,created_at").single();
   if (error) throw error;
+  return data;
+}
+
+export async function sendConversationMediaMessage(conversationId, file) {
+  const uploaded = await uploadConversationMedia(conversationId, file);
+  const user = await getCurrentUser();
+  if (!user) {
+    await supabase.storage.from(CHAT_MEDIA_BUCKET).remove([uploaded.path]);
+    throw new Error("يجب تسجيل الدخول");
+  }
+  const { data, error } = await supabase.from("messages").insert({
+    conversation_id: conversationId,
+    sender_id: user.id,
+    kind: uploaded.kind,
+    body: "",
+    media_path: uploaded.path
+  }).select("id,created_at,kind,media_path").single();
+  if (error) {
+    await supabase.storage.from(CHAT_MEDIA_BUCKET).remove([uploaded.path]);
+    throw error;
+  }
   return data;
 }
 
@@ -182,7 +204,7 @@ export async function listGiftCatalog() {
 }
 export async function listConversationMessages(conversationId, limit = 50) {
   const { data, error } = await supabase.from("messages")
-    .select("id,sender_id,kind,body,created_at")
+    .select("id,sender_id,kind,body,media_path,created_at")
     .eq("conversation_id", conversationId)
     .is("deleted_at", null)
     .order("created_at", { ascending: true })
