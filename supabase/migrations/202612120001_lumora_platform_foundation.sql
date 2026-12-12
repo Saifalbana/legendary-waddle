@@ -268,9 +268,21 @@ $$;
 
 create or replace function public.is_conversation_member(cid uuid)
 returns boolean language sql stable security definer set search_path=public
-as $$
+as $
  select exists(select 1 from public.conversation_members cm where cm.conversation_id=cid and cm.user_id=auth.uid())
-$$;
+$;
+
+create or replace function public.is_room_member(rid uuid)
+returns boolean language sql stable security definer set search_path=public
+as $
+ select exists(select 1 from public.room_members rm where rm.room_id=rid and rm.user_id=auth.uid())
+$;
+
+create or replace function public.is_game_player(sid uuid)
+returns boolean language sql stable security definer set search_path=public
+as $
+ select exists(select 1 from public.game_players gp where gp.session_id=sid and gp.user_id=auth.uid())
+$;
 
 -- Wallet changes are server-only. Never expose this function to anon/authenticated clients.
 create or replace function public.apply_wallet_delta(
@@ -334,18 +346,18 @@ create policy "send message as self in member conversation" on public.messages f
 create policy "rooms readable" on public.rooms for select to authenticated using(status<>'ended' or owner_id=auth.uid() or public.is_staff());
 create policy "create room as owner" on public.rooms for insert to authenticated with check(owner_id=auth.uid());
 create policy "room owner updates room" on public.rooms for update to authenticated using(owner_id=auth.uid() or public.is_staff()) with check(owner_id=auth.uid() or public.is_staff());
-create policy "room members visible to room members" on public.room_members for select to authenticated using(user_id=auth.uid() or exists(select 1 from public.room_members mine where mine.room_id=public.room_members.room_id and mine.user_id=auth.uid()));
+create policy "room members visible to room members" on public.room_members for select to authenticated using(user_id=auth.uid() or public.is_room_member(room_id));
 create policy "join room as listener only" on public.room_members for insert to authenticated with check(user_id=auth.uid() and role='listener' and seat_number is null);
 create policy "leave own room membership" on public.room_members for delete to authenticated using(user_id=auth.uid() or public.is_staff());
-create policy "room messages readable by members" on public.room_messages for select to authenticated using(exists(select 1 from public.room_members rm where rm.room_id=public.room_messages.room_id and rm.user_id=auth.uid()));
-create policy "room members send messages" on public.room_messages for insert to authenticated with check(sender_id=auth.uid() and exists(select 1 from public.room_members rm where rm.room_id=public.room_messages.room_id and rm.user_id=auth.uid()));
+create policy "room messages readable by members" on public.room_messages for select to authenticated using(public.is_room_member(room_id));
+create policy "room members send messages" on public.room_messages for insert to authenticated with check(sender_id=auth.uid() and public.is_room_member(room_id));
 create policy "active gifts readable" on public.gifts for select to authenticated using(is_active);
 create policy "gift transfers visible to participants" on public.gift_transfers for select to authenticated using(sender_id=auth.uid() or recipient_id=auth.uid());
 create policy "inventory visible to owner" on public.inventory_items for select to authenticated using(user_id=auth.uid());
 create policy "memberships visible to owner" on public.memberships for select to authenticated using(user_id=auth.uid());
 create policy "game sessions visible to players" on public.game_sessions for select to authenticated using(created_by=auth.uid() or exists(select 1 from public.game_players gp where gp.session_id=id and gp.user_id=auth.uid()));
 create policy "create game session" on public.game_sessions for insert to authenticated with check(created_by=auth.uid());
-create policy "game players visible to players" on public.game_players for select to authenticated using(user_id=auth.uid() or exists(select 1 from public.game_players gp where gp.session_id=public.game_players.session_id and gp.user_id=auth.uid()));
+create policy "game players visible to players" on public.game_players for select to authenticated using(user_id=auth.uid() or public.is_game_player(session_id));
 create policy "join game as self" on public.game_players for insert to authenticated with check(user_id=auth.uid());
 create policy "approved agencies readable" on public.agencies for select to authenticated using(status='approved' or owner_id=auth.uid() or public.is_staff());
 create policy "request own agency" on public.agencies for insert to authenticated with check(owner_id=auth.uid());
