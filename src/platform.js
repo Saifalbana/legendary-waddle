@@ -353,6 +353,36 @@ if (dominoDraw) dominoDraw.addEventListener("click", async () => {
   } catch (error) { report("domino-status", error.message); }
 });
 
+const pkCreate = byId("pk-create");
+if (pkCreate) pkCreate.addEventListener("click", async () => {
+  try {
+    const { data, error } = await supabase.rpc("create_pk_battle", { p_team_size: Number(byId("pk-team-size").value) });
+    if (error) throw error;
+    byId("pk-battle-id").value = data;
+    report("pk-status", "تم إنشاء المنافسة. شارك هذا المعرّف مع اللاعبين: " + data);
+  } catch (error) { report("pk-status", "تعذر إنشاء المنافسة: " + error.message); }
+});
+const pkJoin = byId("pk-join");
+if (pkJoin) pkJoin.addEventListener("click", async () => {
+  try {
+    const battleId = byId("pk-battle-id").value.trim();
+    if (!battleId) throw new Error("أدخل معرّف المنافسة");
+    const { error } = await supabase.rpc("join_pk_battle", { p_battle_id: battleId, p_team: Number(byId("pk-team").value) });
+    if (error) throw error;
+    report("pk-status", "انضممت إلى الفريق بنجاح.");
+  } catch (error) { report("pk-status", "تعذر الانضمام: " + error.message); }
+});
+const pkStart = byId("pk-start");
+if (pkStart) pkStart.addEventListener("click", async () => {
+  try {
+    const battleId = byId("pk-battle-id").value.trim();
+    if (!battleId) throw new Error("أدخل معرّف المنافسة");
+    const { error } = await supabase.rpc("start_pk_battle", { p_battle_id: battleId });
+    if (error) throw error;
+    report("pk-status", "بدأت المنافسة. يتم تسجيل النقاط من الخادم الموثوق فقط.");
+  } catch (error) { report("pk-status", "تعذر بدء المنافسة: " + error.message); }
+});
+
 const reportButton = byId("submit-report");
 if (reportButton) reportButton.addEventListener("click", async () => {
   try {
