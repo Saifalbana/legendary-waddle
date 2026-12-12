@@ -180,3 +180,32 @@ export async function listGiftCatalog() {
   if (error) throw error;
   return data ?? [];
 }
+export async function listConversationMessages(conversationId, limit = 50) {
+  const { data, error } = await supabase.from("messages")
+    .select("id,sender_id,kind,body,created_at")
+    .eq("conversation_id", conversationId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true })
+    .limit(Math.min(Math.max(limit, 1), 100));
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function sendFriendRequest(addresseeId) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("يجب تسجيل الدخول");
+  const { data, error } = await supabase.from("friendships")
+    .insert({ requester_id: user.id, addressee_id: addresseeId, status: "pending" })
+    .select("id,status")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function respondFriendRequest(friendshipId, accept) {
+  const { error } = await supabase.rpc("respond_friend_request", {
+    p_friendship_id: friendshipId,
+    p_accept: Boolean(accept)
+  });
+  if (error) throw error;
+}
