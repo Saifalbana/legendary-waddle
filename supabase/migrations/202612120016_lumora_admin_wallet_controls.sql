@@ -38,7 +38,7 @@ begin
       or prior_tx.kind <> p_kind
       or prior_tx.amount <> p_amount
       or prior_tx.reason <> ('admin_adjustment: ' || clean_reason)
-      or prior_tx.reference_id <> auth.uid()::text then
+      or prior_tx.reference_id is distinct from auth.uid()::text then
       raise exception 'idempotency key already used with different adjustment details';
     end if;
     return prior_tx.balance_after;
