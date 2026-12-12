@@ -73,7 +73,8 @@ declare
 begin
   if auth.uid() is null then raise exception 'authentication required'; end if;
   if p_recipient_id is null or p_recipient_id=auth.uid() then raise exception 'invalid recipient'; end if;
-  if p_quantity is null or p_quantity<1 or p_quantity>100 then raise exception 'invalid quantity'; end if;\n  if p_idempotency_key is not null and char_length(p_idempotency_key)>128 then raise exception 'invalid idempotency key'; end if;
+  if p_quantity is null or p_quantity<1 or p_quantity>100 then raise exception 'invalid quantity'; end if;
+  if p_idempotency_key is not null and char_length(p_idempotency_key)>128 then raise exception 'invalid idempotency key'; end if;
   if p_idempotency_key is not null then
     select id into transfer_id from public.gift_transfers where idempotency_key=p_idempotency_key and sender_id=auth.uid();
     if transfer_id is not null then return transfer_id; end if;
