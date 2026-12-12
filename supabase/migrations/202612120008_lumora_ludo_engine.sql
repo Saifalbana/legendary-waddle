@@ -215,3 +215,27 @@ end;
 $$;
 revoke all on function public.move_ludo_token(uuid, integer) from public, anon;
 grant execute on function public.move_ludo_token(uuid, integer) to authenticated;
+
+
+create or replace function public.get_ludo_state(p_session_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare state_json jsonb;
+begin
+  if auth.uid() is null then raise exception 'authentication required'; end if;
+  if not exists (
+    select 1 from public.game_players
+    where session_id=p_session_id and user_id=auth.uid()
+  ) then raise exception 'not a player in this game'; end if;
+  select state into state_json from public.game_sessions
+  where id=p_session_id and game_key='ludo';
+  if not found then raise exception 'ludo session not found'; end if;
+  return coalesce(state_json,'{}'::jsonb);
+end;
+$$;
+revoke all on function public.get_ludo_state(uuid) from public, anon;
+grant execute on function public.get_ludo_state(uuid) to authenticated;
