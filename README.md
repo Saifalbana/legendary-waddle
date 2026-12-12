@@ -65,3 +65,5 @@ The Ludo engine is an initial playable rules core; it still needs live multiplay
 - `202612120010_lumora_domino_engine.sql`: adds a double-six Domino engine with private player hands, server-side tile placement, drawing, turn rotation, and blocked-game detection.
 
 - `202612120011_lumora_reports_agencies_admin.sql`: adds user reports, staff-only report review, agency applications, staff approval, audit records, and a staff-only open-report queue.
+
+The admin panel also exposes a staff-only pending-agency queue with approve/reject actions. Agency managers receive the agency-scoped manager role only after staff approval.
