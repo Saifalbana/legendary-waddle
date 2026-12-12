@@ -23,7 +23,10 @@ function response(
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
 
-  if (origin && !configuredOrigin) {\n    return response({ error: "Application origin is not configured" }, 503);\n  }\n  if (origin && configuredOrigin && origin !== configuredOrigin) {
+  if (origin && !configuredOrigin) {
+    return response({ error: "Application origin is not configured" }, 503);
+  }
+  if (origin && configuredOrigin && origin !== configuredOrigin) {
     return response({ error: "Origin not allowed" }, 403);
   }
   if (req.method === "OPTIONS") {
