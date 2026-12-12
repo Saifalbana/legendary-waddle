@@ -131,3 +131,12 @@ test('Domino engine stores private hands and validates server-side moves', () =>
   assert.match(sql, /tile does not match right end/);
   assert.match(sql, /create or replace function public\.draw_domino_tile/);
 });
+
+test('report and agency workflows enforce staff-only moderation and approval', () => {
+  const sql = read('supabase/migrations/202612120011_lumora_reports_agencies_admin.sql');
+  assert.match(sql, /create or replace function public\.submit_report/);
+  assert.match(sql, /create or replace function public\.review_report/);
+  assert.match(sql, /not public\.has_staff_role\(\)/);
+  assert.match(sql, /create or replace function public\.apply_for_agency/);
+  assert.match(sql, /create or replace function public\.review_agency_application/);
+});
