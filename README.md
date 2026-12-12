@@ -67,3 +67,5 @@ The Ludo engine is an initial playable rules core; it still needs live multiplay
 - `202612120011_lumora_reports_agencies_admin.sql`: adds user reports, staff-only report review, agency applications, staff approval, audit records, and a staff-only open-report queue.
 
 The admin panel also exposes a staff-only pending-agency queue with approve/reject actions. Agency managers receive the agency-scoped manager role only after staff approval.
+
+The Ludo panel now retrieves and displays the authoritative server state (seat, token positions, turn, dice and session status) through an authenticated player-only RPC.
