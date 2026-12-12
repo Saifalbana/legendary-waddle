@@ -103,6 +103,15 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
   <textarea id="report-details" placeholder="تفاصيل البلاغ"></textarea><button id="submit-report" class="gold">إرسال البلاغ</button><p id="report-status" class="muted"></p>
  </div>
  <div class="card"><h3>🏢 طلب إنشاء وكالة</h3><input id="agency-name" placeholder="اسم الوكالة"><button id="agency-apply" class="gold">إرسال طلب للإدارة</button><p id="agency-status" class="muted"></p></div>
+ <div class="card"><h3>🪙 إدارة أرصدة المستخدمين والمضيفين</h3>
+  <p class="muted">ابحث عن الحساب بمعرّف المستخدم UUID، ثم امنح أو اخصم من أي محفظة. كل عملية تسجل في سجل التدقيق وتخضع لصلاحية الإدارة.</p>
+  <input id="admin-wallet-user" placeholder="معرّف حساب المستخدم أو المضيف (UUID)">
+  <select id="admin-wallet-kind"><option value="paid_coins">العملات المدفوعة</option><option value="ludo_coins">عملات لودو</option><option value="domino_coins">عملات دومينو</option></select>
+  <select id="admin-wallet-action"><option value="grant">منح عملات</option><option value="deduct">خصم عملات</option></select>
+  <input id="admin-wallet-amount" type="number" min="1" max="1000000000" step="1" placeholder="عدد العملات">
+  <input id="admin-wallet-reason" maxlength="500" placeholder="سبب المنح أو الخصم">
+  <button id="admin-wallet-adjust" class="gold">تنفيذ العملية</button><p id="admin-wallet-status" class="muted"></p>
+ </div>
  <div class="card"><h3>🛠️ مركز مراجعة البلاغات</h3><p class="muted">يتطلب صلاحية مالك التطبيق أو مشرف أو إداري.</p><button id="admin-load-reports">تحميل البلاغات المفتوحة</button><p id="admin-status" class="muted"></p><div id="admin-report-list"></div><hr><button id="admin-load-agencies">طلبات الوكالات المعلقة</button><div id="admin-agency-list"></div></div>
 </section>
 </main>
