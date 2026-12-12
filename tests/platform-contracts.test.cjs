@@ -240,3 +240,21 @@ test('PK UI is connected to authenticated server-side battle RPCs', () => {
   assert.match(platform, /rpc\("start_pk_battle"/);
   assert.match(sql, /both teams must be full before start/);
 });
+
+
+test('PK and payment migration has balanced PL/pgSQL dollar delimiters', () => {
+  const sql = read('supabase/migrations/202612120013_lumora_pk_progression_payments.sql');
+  assert.doesNotMatch(sql, /as \$(?:\\r?\\n)declare/);
+  assert.doesNotMatch(sql, /end \$;/);
+  assert.equal((sql.match(/\$\$/g) || []).length % 2, 0);
+  assert.match(sql, /create or replace function public\\.start_pk_battle[\\s\\S]*?end \\$\\$;/);
+  assert.match(sql, /create or replace function public\\.grant_membership[\\s\\S]*?grant_reference/);
+});
+
+test('payment and membership operations reject idempotency-key reuse with changed data', () => {
+  const sql = read('supabase/migrations/202612120013_lumora_pk_progression_payments.sql');
+  assert.match(sql, /idempotency key already used with different order details/);
+  assert.match(sql, /membership reference already used/);
+  assert.match(sql, /order already settled with a different provider payment/);
+  assert.match(sql, /verified provider payment id is required/);
+});
