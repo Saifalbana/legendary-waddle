@@ -105,7 +105,9 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
  <div class="card"><h3>🏢 طلب إنشاء وكالة</h3><input id="agency-name" placeholder="اسم الوكالة"><button id="agency-apply" class="gold">إرسال طلب للإدارة</button><p id="agency-status" class="muted"></p></div>
  <div class="card"><h3>🪙 إدارة أرصدة المستخدمين والمضيفين</h3>
   <p class="muted">ابحث عن الحساب بمعرّف المستخدم UUID، ثم امنح أو اخصم من أي محفظة. كل عملية تسجل في سجل التدقيق وتخضع لصلاحية الإدارة.</p>
-  <input id="admin-wallet-user" placeholder="معرّف حساب المستخدم أو المضيف (UUID)">
+  <input id="admin-wallet-search-query" placeholder="ابحث باسم المستخدم أو الاسم الظاهر">
+  <button id="admin-wallet-search">بحث عن الحساب</button><div id="admin-wallet-search-results"></div>
+  <input id="admin-wallet-user" placeholder="معرّف الحساب المختار (UUID)" readonly>
   <select id="admin-wallet-kind"><option value="paid_coins">العملات المدفوعة</option><option value="ludo_coins">عملات لودو</option><option value="domino_coins">عملات دومينو</option></select>
   <select id="admin-wallet-action"><option value="grant">منح عملات</option><option value="deduct">خصم عملات</option></select>
   <input id="admin-wallet-amount" type="number" min="1" max="1000000000" step="1" placeholder="عدد العملات">
