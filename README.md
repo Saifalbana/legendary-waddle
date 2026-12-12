@@ -15,7 +15,14 @@
 
 ## قاعدة البيانات
 
-ملفات قاعدة البيانات بالترتيب:\n1. `supabase/migrations/202612120001_lumora_platform_foundation.sql` — الجداول الأساسية والمحافظ والأدوار وسياسات RLS.\n2. `supabase/migrations/202612120002_lumora_room_security.sql` — عضوية مالك الغرفة ودوال إدارة الغرف والمقاعد والوكالات.\n3. `supabase/migrations/202612120003_lumora_transactions_chat_games.sql` — المحادثات الخاصة وإرسال الهدايا بخصم ذري من الكونزات المدفوعة وإنشاء/الانضمام لجلسات الألعاب.\n4. `supabase/migrations/202612120004_lumora_access_hardening.sql` — تشديد الصلاحيات وتسجيل المستخدمين وطلبات الصداقة.\n5. `supabase/migrations/202612120005_seed_gift_catalog.sql` — هدايا البداية وأسعارها بالكونزات.\n\nطبّق المايغريشن 001–012 بالترتيب الرقمي على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
+ملفات قاعدة البيانات بالترتيب:
+1. `supabase/migrations/202612120001_lumora_platform_foundation.sql` — الجداول الأساسية والمحافظ والأدوار وسياسات RLS.
+2. `supabase/migrations/202612120002_lumora_room_security.sql` — عضوية مالك الغرفة ودوال إدارة الغرف والمقاعد والوكالات.
+3. `supabase/migrations/202612120003_lumora_transactions_chat_games.sql` — المحادثات الخاصة وإرسال الهدايا بخصم ذري من الكونزات المدفوعة وإنشاء/الانضمام لجلسات الألعاب.
+4. `supabase/migrations/202612120004_lumora_access_hardening.sql` — تشديد الصلاحيات وتسجيل المستخدمين وطلبات الصداقة.
+5. `supabase/migrations/202612120005_seed_gift_catalog.sql` — هدايا البداية وأسعارها بالكونزات.
+
+طبّق المايغريشن 001–014 بالترتيب الرقمي على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
 
 طبّق المايغريشن على مشروع Supabase تجريبي أولاً بعد مراجعة السياسات، ثم اختبرها بحسابات منفصلة قبل أي بيانات حقيقية.
 
@@ -23,7 +30,9 @@
 
 انشر الدالة: supabase/functions/livekit-token/index.ts
 
-اضبط الأسرار في Supabase Functions: `LIVEKIT_API_KEY` و`LIVEKIT_API_SECRET` و`LIVEKIT_URL` و`APP_ORIGIN` (اختياري).\n\nأضيفت واجهة عميل LiveKit في `src/platform.js` مع تحكم الميكروفون ومغادرة الغرفة؛ يلزم نشر الدالة وضبط الأسرار والتحقق من أذونات الميكروفون في Android قبل أن يعمل الاتصال.
+اضبط الأسرار في Supabase Functions: `LIVEKIT_API_KEY` و`LIVEKIT_API_SECRET` و`LIVEKIT_URL` و`APP_ORIGIN` (اختياري).
+
+أضيفت واجهة عميل LiveKit في `src/platform.js` مع تحكم الميكروفون ومغادرة الغرفة؛ يلزم نشر الدالة وضبط الأسرار والتحقق من أذونات الميكروفون في Android قبل أن يعمل الاتصال.
 
 يجب أن يرسل العميل معرف غرفة UUID موجودة بحالة live، وأن يكون المستخدم عضواً فيها قبل طلب الرمز. لا تضع مفتاح LiveKit السري أو Supabase service-role key في تطبيق الهاتف أو الواجهة.
 
@@ -34,7 +43,18 @@
 
 لا توجد تحويلات تلقائية بين هذه الأرصدة. دالة تعديل الرصيد مقيدة بدور service_role ولا ينبغي استدعاؤها من العميل.
 
-## تدفقات موصولة حالياً\n- إنشاء الغرف العامة وعرضها والانضمام إليها مع التحقق من عضوية الغرفة.\n- اتصال LiveKit وتشغيل/إيقاف الميكروفون وفق صلاحية الرمز.\n- إنشاء محادثة خاصة بين مستخدمين وإرسال رسائل نصية.\n- تحميل كتالوج الهدايا وإرسال هدية بخصم خادمي من `paid_coins` فقط.\n- إنشاء جلسات Ludo وDomino والانضمام إلى جلسة عبر RPC. هذه الجلسات ليست بعد محركات لعب كاملة أو مزامنة لحظية لحالة اللوحة.\n\n## الاختبارات والبناء\n\n`npm test` يشغّل اختبارات عقود أساسية. GitHub Actions مُعد لتشغيل الاختبارات وبناء الويب وAPK تجريبي عند دفع تغييرات فرع التطوير أو فتح طلب دمج. آخر تشغيل موثق رقم `49015531545` نجح في اختبارات العقود وبناء الويب ومزامنة Capacitor وبناء Android debug APK ورفع ملف APK. هذا لا يغني عن اختبارات قاعدة البيانات والأجهزة الحقيقية.\n\n## تشغيل الواجهة
+## تدفقات موصولة حالياً
+- إنشاء الغرف العامة وعرضها والانضمام إليها مع التحقق من عضوية الغرفة.
+- اتصال LiveKit وتشغيل/إيقاف الميكروفون وفق صلاحية الرمز.
+- إنشاء محادثة خاصة بين مستخدمين وإرسال رسائل نصية.
+- تحميل كتالوج الهدايا وإرسال هدية بخصم خادمي من `paid_coins` فقط.
+- إنشاء جلسات Ludo وDomino والانضمام إلى جلسة عبر RPC. هذه الجلسات ليست بعد محركات لعب كاملة أو مزامنة لحظية لحالة اللوحة.
+
+## الاختبارات والبناء
+
+`npm test` يشغّل اختبارات عقود أساسية. GitHub Actions مُعد لتشغيل الاختبارات وبناء الويب وAPK تجريبي عند دفع تغييرات فرع التطوير أو فتح طلب دمج. آخر تشغيل موثق رقم `49015531545` نجح في اختبارات العقود وبناء الويب ومزامنة Capacitor وبناء Android debug APK ورفع ملف APK. هذا لا يغني عن اختبارات قاعدة البيانات والأجهزة الحقيقية.
+
+## تشغيل الواجهة
 ```sh
 npm install
 npm run dev
@@ -63,6 +83,10 @@ Apply these migrations after migration 005, in numeric order:
 The Ludo engine is an initial playable rules core; it still needs live multiplayer UI state rendering, complete edge-case validation, and real Supabase integration testing before production.
 
 - `202612120010_lumora_domino_engine.sql`: adds a double-six Domino engine with private player hands, server-side tile placement, drawing, turn rotation, and blocked-game detection.
+- `202612120011_lumora_reports_agencies_admin.sql`: adds reporting, agency workflows and moderation foundations.
+- `202612120012_lumora_media_storage.sql`: adds avatar and private conversation media storage policies.
+- `202612120013_lumora_pk_progression_payments.sql`: adds PK battle, XP and membership grant, and server-side payment-order primitives.
+- `202612120014_lumora_domino_draw_validation.sql`: prevents drawing when a player can legally open the board with any tile.
 
 - `202612120011_lumora_reports_agencies_admin.sql`: adds user reports, staff-only report review, agency applications, staff approval, audit records, and a staff-only open-report queue.
 
@@ -74,4 +98,6 @@ The Ludo panel now retrieves and displays the authoritative server state (seat, 
 ## حالة البناء التجريبي
 
 نجح GitHub Actions run `49015531545` على فرع `feature/lumora-platform-foundation`، وتم تنزيل artifact باسم `LUMORA-APK` والتحقق من احتوائه على `app-debug.apk`. هذه نسخة debug للتجربة وليست إصداراً إنتاجياً موقعاً. راجع `docs/PRODUCTION_CHECKLIST.md` لمعرفة ما تبقى قبل الإطلاق.
-\n\nMigration 012 adds Supabase Storage buckets and policies for public avatars and private conversation media. Client helpers support validated image/audio uploads and expiring signed URLs. These changes still require applying and testing the migration in a staging Supabase project.\n
+
+
+Migration 012 adds Supabase Storage buckets and policies for public avatars and private conversation media. Client helpers support validated image/audio uploads and expiring signed URLs. These changes still require applying and testing the migration in a staging Supabase project.
