@@ -45,11 +45,11 @@ export async function getProfile(userId) {
   if (error) throw error;
   return data;
 }
-export async function testLiveKitToken() {
+export async function requestLiveKitToken(roomName) {
   const { data, error } = await supabase.functions.invoke(
     'livekit-token',
     {
-      body: { roomName: 'lumora-test' }
+      body: { roomName }
     }
   );
 
