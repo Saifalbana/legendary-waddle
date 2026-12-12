@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts
+  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -90,6 +90,7 @@ for (const [buttonId, gameKey] of [["create-ludo", "ludo"], ["create-domino", "d
   if (button) button.addEventListener("click", async () => {
     try {
       const sessionId = await createGameSession(gameKey);
+      if (gameKey === "ludo") byId("game-session-id").value = sessionId;
       report("game-session-status", "تم إنشاء جلسة " + gameKey + ": " + sessionId);
     } catch (error) { report("game-session-status", error.message); }
   });
@@ -189,4 +190,34 @@ if (socialBlockButton) socialBlockButton.addEventListener("click", async () => {
     await blockUser(target);
     report("social-status", "تم حظر المستخدم وإزالة المتابعة وطلب الصداقة المتبادل.");
   } catch (error) { report("social-status", "تعذر الحظر: " + error.message); }
+});
+
+const ludoStart = byId("ludo-start");
+if (ludoStart) ludoStart.addEventListener("click", async () => {
+  try {
+    const id = byId("game-session-id").value.trim();
+    if (!id) throw new Error("أنشئ جلسة لودو أولاً");
+    await startLudoGame(id);
+    report("game-session-status", "بدأت لعبة لودو. ينتظر دور اللاعب الأول.");
+  } catch (error) { report("game-session-status", "تعذر بدء لودو: " + error.message); }
+});
+const ludoRoll = byId("ludo-roll");
+if (ludoRoll) ludoRoll.addEventListener("click", async () => {
+  try {
+    const id = byId("game-session-id").value.trim();
+    if (!id) throw new Error("أدخل معرّف جلسة لودو");
+    const value = await rollLudoDice(id);
+    report("game-session-status", "نتيجة النرد: " + value + ". اختر قطعة من 1 إلى 4.");
+  } catch (error) { report("game-session-status", "تعذر رمي النرد: " + error.message); }
+});
+const ludoMove = byId("ludo-move");
+if (ludoMove) ludoMove.addEventListener("click", async () => {
+  try {
+    const id = byId("game-session-id").value.trim();
+    const index = Number(byId("ludo-token-index").value) - 1;
+    if (!id) throw new Error("أدخل معرّف جلسة لودو");
+    if (!Number.isInteger(index) || index < 0 || index > 3) throw new Error("اختر قطعة من 1 إلى 4");
+    const state = await moveLudoToken(id, index);
+    report("game-session-status", "تم تحريك القطعة. الدور الحالي: " + state.turn_seat);
+  } catch (error) { report("game-session-status", "تعذر تحريك القطعة: " + error.message); }
 });
