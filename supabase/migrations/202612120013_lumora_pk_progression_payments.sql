@@ -81,7 +81,7 @@ create policy "users view own payment orders" on public.payment_orders
 create policy "users view own progression events" on public.progression_events
  for select to authenticated using (user_id=auth.uid());
 create policy "PK score events visible to authenticated users" on public.pk_score_events
- for select to authenticated using (exists(select 1 from public.pk_battle_members m where m.battle_id=battle_id and m.user_id=auth.uid()));
+ for select to authenticated using (exists(select 1 from public.pk_battle_members m where m.battle_id=pk_score_events.battle_id and m.user_id=auth.uid()));
 
 create or replace function public.create_pk_battle(p_team_size smallint)
 returns uuid language plpgsql security definer set search_path=public
