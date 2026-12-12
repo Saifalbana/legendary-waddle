@@ -244,10 +244,10 @@ test('PK UI is connected to authenticated server-side battle RPCs', () => {
 
 test('PK and payment migration has balanced PL/pgSQL dollar delimiters', () => {
   const sql = read('supabase/migrations/202612120013_lumora_pk_progression_payments.sql');
-  assert.doesNotMatch(sql, /as \$(?:\\r?\\n)declare/);
+  assert.doesNotMatch(sql, /as \$(?:\r?\n)declare/);
   assert.doesNotMatch(sql, /end \$;/);
   assert.equal((sql.match(/\$\$/g) || []).length % 2, 0);
-  assert.match(sql, /create or replace function public\\.start_pk_battle[\\s\\S]*?end \\$\\$;/);
+  assert.match(sql, /create or replace function public\.start_pk_battle[\s\S]*?end \$\$;/);
   assert.match(sql, /create or replace function public\\.grant_membership[\\s\\S]*?grant_reference/);
 });
 
