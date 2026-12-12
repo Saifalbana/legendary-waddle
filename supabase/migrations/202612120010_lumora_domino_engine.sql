@@ -46,7 +46,7 @@ begin
   if player_count < 2 or player_count > 4 then raise exception 'domino requires two to four players'; end if;
   hand_size := case when player_count = 2 then 7 else 5 end;
 
-  for tile in select a, b from generate_series(0,6) a cross join generate_series(a,6) b loop
+  for tile in select a, b from generate_series(0,6) as x(a) cross join generate_series(a,6) as y(b) loop
     deck := deck || jsonb_build_array(jsonb_build_object('a', tile.a, 'b', tile.b));
   end loop;
   select jsonb_agg(value order by random()) into shuffled
@@ -243,7 +243,7 @@ begin
       select 1 from public.domino_private_hands h
       cross join lateral jsonb_array_elements(h.tiles) t
       where h.session_id=p_session_id
-        and (t.value->>'a')::integer=a and (t.value->>'b')::integer=b
+        and least((t.value->>'a')::integer,(t.value->>'b')::integer)=a and greatest((t.value->>'a')::integer,(t.value->>'b')::integer)=b
     )
     and not exists (
       select 1 from jsonb_array_elements(coalesce(game_row.state->'board','[]'::jsonb)) t
