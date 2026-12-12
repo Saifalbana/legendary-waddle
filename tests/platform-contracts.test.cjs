@@ -282,3 +282,23 @@ test('PK settlement is service-role only, locks the battle and settles from serv
   assert.match(sql, /if battle_row\.status='settled' then[\s\S]*?return battle_row\.winner_team/);
   assert.match(sql, /revoke all on function public\.settle_pk_battle\(uuid\) from public,anon,authenticated/);
 });
+
+
+test('Admin wallet controls support any user wallet with staff-only audited grants and deductions', () => {
+  const sql = read('supabase/migrations/202612120016_lumora_admin_wallet_controls.sql');
+  const auth = read('src/auth.js');
+  const platform = read('src/platform.js');
+  const html = read('src/index.html');
+  assert.match(sql, /not public\.has_staff_role\(\)/);
+  assert.match(sql, /public\.apply_wallet_delta/);
+  assert.match(sql, /wallet\.admin_adjusted/);
+  assert.match(sql, /idempotency key already used with different adjustment details/);
+  assert.match(sql, /revoke all on function public\.admin_adjust_wallet[\s\S]*?from public, anon/);
+  assert.match(sql, /grant execute on function public\.admin_adjust_wallet[\s\S]*?to authenticated/);
+  assert.match(auth, /rpc\("admin_adjust_wallet"/);
+  assert.match(platform, /adminAdjustWallet/);
+  assert.match(html, /id="admin-wallet-user"/);
+  assert.match(html, /id="admin-wallet-kind"/);
+  assert.match(html, /id="admin-wallet-action"/);
+  assert.match(html, /id="admin-wallet-adjust"/);
+});
