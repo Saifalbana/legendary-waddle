@@ -181,3 +181,23 @@ test('initial transaction migration is syntactically prepared before later gift 
   assert.doesNotMatch(giftFunction, /\\\\n/);
   assert.doesNotMatch(giftFunction, /declare\s+gift_row[^;]*;\s*declare\s+total_cost/);
 });
+
+
+test('conversation media is uploaded and persisted as a private message attachment', () => {
+  const auth = read('src/auth.js');
+  const platform = read('src/platform.js');
+  const html = read('src/index.html');
+  assert.match(auth, /sendConversationMediaMessage/);
+  assert.match(auth, /media_path: uploaded\.path/);
+  assert.match(auth, /select\("id,sender_id,kind,body,media_path,created_at"\)/);
+  assert.match(platform, /createConversationMediaUrl/);
+  assert.match(platform, /chat-media-send/);
+  assert.match(html, /id="chat-media-file"/);
+  assert.match(html, /id="chat-media-send"/);
+});
+
+test('initial transaction migration contains a real line break before idempotency validation', () => {
+  const sql = read('supabase/migrations/202612120003_lumora_transactions_chat_games.sql');
+  assert.doesNotMatch(sql, /\\\\n  if p_idempotency_key/);
+  assert.match(sql, /p_quantity>100 then raise exception 'invalid quantity'; end if;\n  if p_idempotency_key/);
+});
