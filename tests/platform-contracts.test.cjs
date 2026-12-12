@@ -212,3 +212,17 @@ test('profile avatar upload is available from the authenticated account screen',
   assert.match(html, /uploadProfileAvatar\(file\)/);
   assert.match(html, /profile\.avatar_url/);
 });
+
+
+test('PK battles, progression and payment settlement are server-authoritative', () => {
+  const sql = read('supabase/migrations/202612120013_lumora_pk_progression_payments.sql');
+  assert.match(sql, /create table public\.pk_battles/);
+  assert.match(sql, /create table public\.pk_battle_members/);
+  assert.match(sql, /p_team_size not in \(4,8\)/);
+  assert.match(sql, /create or replace function public\.award_user_xp/);
+  assert.match(sql, /create table public\.progression_events/);
+  assert.match(sql, /create table public\.payment_orders/);
+  assert.match(sql, /auth\.role\(\)<>'service_role'/);
+  assert.match(sql, /public\.apply_wallet_delta/);
+  assert.match(sql, /revoke all on function public\.settle_payment_order/);
+});
