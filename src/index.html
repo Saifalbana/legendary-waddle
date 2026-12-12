@@ -32,7 +32,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
 </style>
 </head>
 <body>
-<header><div class="brand">♛ LUMORA<small>CHAT • PLAY • CONNECT</small></div><div class="coins">🪙 <b id="coins">1250</b></div></header>
+<header><div class="brand">♛ LUMORA<small>CHAT • PLAY • CONNECT</small></div><div class="coins">نقاط تجريبية · <b id="coins">1250</b></div></header>
 <main>
 <section id="home" class="page active">
  <div class="hero"><h1>عالمك أجمل مع لومورا ✨</h1><p>تواصل، العب، كوّن صداقات، واكتشف عالماً من الغرف الصوتية والألعاب والهدايا.</p><button class="gold cta" onclick="showPage('rooms')">اكتشف الغرف الآن ←</button></div>
@@ -40,7 +40,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
  <div class="grid">
   <button class="tile" onclick="showPage('rooms')"><span class="ico">🎙️</span><span><b>الغرف الصوتية</b><small>تواصل مباشر</small></span></button>
   <button class="tile" onclick="showPage('games')"><span class="ico">🎮</span><span><b>الألعاب</b><small>تحديات ممتعة</small></span></button>
-  <button class="tile" onclick="gift()"><span class="ico">🎁</span><span><b>الهدايا</b><small>أرسل هدية تجريبية</small></span></button>
+  <button class="tile" onclick="showPage(&quot;messages&quot;)"><span class="ico">🎁</span><span><b>متجر الهدايا</b><small>إرسال هدية بالكونزات</small></span></button>
   <button class="tile" onclick="showPage('profile')"><span class="ico">👑</span><span><b>VIP</b><small>ملفك وإنجازاتك</small></span></button>
  </div>
  <div class="section-title"><h2>غرف مميزة</h2><span>تجربة توضيحية</span></div>
@@ -51,7 +51,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
 </section>
 <section id="rooms" class="page">
  <div class="section-title"><h2>الغرف الصوتية</h2><span>نسخة تجريبية للواجهة</span></div>
- <div class="card"><h2>🎙️ أنشئ غرفتك</h2><p class="muted">واجهة تجريبية؛ البث الصوتي المباشر يحتاج خادماً وخدمة صوت متصلة.</p><input id="roomname" placeholder="اسم الغرفة"><button class="gold" id="create-live-room">إنشاء غرفة صوتية</button><p id="live-room-status" class="muted">يتطلب البث إعداد LiveKit على الخادم.</p></div>
+ <div class="card"><h2>🎙️ أنشئ غرفتك</h2><p class="muted">أنشئ غرفة عامة واتصل صوتياً عند إعداد خدمة LiveKit على الخادم.</p><input id="roomname" placeholder="اسم الغرفة"><button class="gold" id="create-live-room">إنشاء غرفة صوتية</button><p id="live-room-status" class="muted">يتطلب البث إعداد LiveKit على الخادم.</p></div>
  <div class="rooms" id="roomlist">
   <div class="room"><div class="roomicon">👑</div><h3>الغرفة الملكية</h3><p>● 32 متصلاً</p><button class="gold" style="margin-top:10px" onclick="toast('هذه غرفة عرض تجريبية وليست اتصالاً صوتياً حقيقياً')">دخول</button></div>
   <div class="room"><div class="roomicon">🌙</div><h3>ليالي لومورا</h3><p>● 18 متصلاً</p><button class="gold" style="margin-top:10px" onclick="toast('هذه غرفة عرض تجريبية وليست اتصالاً صوتياً حقيقياً')">دخول</button></div>
@@ -82,7 +82,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
  </div>
  <div class="profile-card" style="text-align:center"><div style="font-size:55px">👑</div><h2 id="username">ضيف لومورا</h2><span class="tag">عضو جديد</span><span class="tag">LUMORA</span><p class="muted">هذه بيانات تجريبية محفوظة على جهازك فقط.</p></div>
  <div class="card"><h3>تخصيص الاسم</h3><input id="newname" placeholder="اكتب اسمك"><button class="gold" onclick="saveName()">حفظ الاسم</button></div>
- <div class="card"><h3>🪙 رصيد النقاط</h3><h2 style="color:var(--gold)" id="profilecoins">1250</h2><p class="muted">نقاط افتراضية للعرض والتجربة وليست رصيداً مالياً.</p></div>
+ <div class="card"><h3>🪙 نقاط تجريبية</h3><h2 style="color:var(--gold)" id="profilecoins">1250</h2><p class="muted">هذه نقاط محلية للتجربة فقط، ولا تمثل الكونزات المدفوعة أو أرصدة لودو ودومينو.</p></div>
  <div class="card"><h3>🛡️ الأمان والخصوصية</h3><p class="muted">قبل الإطلاق سنضيف تسجيل دخول آمن، بلاغات، حظر، ومراقبة للمحتوى.</p></div>
 </section>
 </main>
