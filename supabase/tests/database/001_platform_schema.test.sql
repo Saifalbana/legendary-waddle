@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(10);
+select plan(11);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'wallets', 'wallets table exists');
@@ -35,6 +35,16 @@ select ok(
       and 'search_path=public' = any(coalesce(p.proconfig, array[]::text[]))
   ),
   'block-check helper pins search_path to public'
+);
+
+select ok(
+  exists (
+    select 1 from pg_proc p
+    where p.oid = 'public.conversation_has_blocked_peer(uuid,uuid)'::regprocedure
+      and p.prosrc like '%caller_membership.user_id = auth.uid()%'
+      and p.prosrc like '%caller_membership.conversation_id = p_conversation_id%'
+  ),
+  'block-check helper requires the caller to belong to the conversation'
 );
 
 select * from finish();
