@@ -367,3 +367,11 @@ test('block-check helper requires caller membership before inspecting conversati
   assert.match(sql, /peer_membership\.user_id <> auth\.uid\(\)/);
   assert.match(sql, /security definer[\s\S]*?set search_path = public/);
 });
+
+
+test('LiveKit Edge Function source contains valid line breaks and enforces origin configuration', () => {
+  const edge = read('supabase/functions/livekit-token/index.ts');
+  assert.doesNotMatch(edge, /\\\\n/);
+  assert.match(edge, /if \(origin && !configuredOrigin\) \{\n    return response/);
+  assert.match(edge, /origin !== configuredOrigin/);
+});
