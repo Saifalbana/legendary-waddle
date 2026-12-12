@@ -441,3 +441,12 @@ export async function adminAdjustWallet(targetUserId, walletKind, signedAmount, 
   if (error) throw error;
   return data;
 }
+
+
+export async function adminSearchWalletTargets(query) {
+  const term = String(query ?? "").trim();
+  if (term.length < 2 || term.length > 80) throw new Error("اكتب حرفين على الأقل للبحث");
+  const { data, error } = await supabase.rpc("admin_search_wallet_targets", { p_query: term });
+  if (error) throw error;
+  return data ?? [];
+}
