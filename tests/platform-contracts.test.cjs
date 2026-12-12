@@ -302,3 +302,20 @@ test('Admin wallet controls support any user wallet with staff-only audited gran
   assert.match(html, /id="admin-wallet-action"/);
   assert.match(html, /id="admin-wallet-adjust"/);
 });
+
+
+test('Staff wallet account search is permission-gated and connected to account selection UI', () => {
+  const sql = read('supabase/migrations/202612120017_lumora_admin_account_search.sql');
+  const auth = read('src/auth.js');
+  const platform = read('src/platform.js');
+  const html = read('src/index.html');
+  assert.match(sql, /not public\.has_staff_role\(\)/);
+  assert.match(sql, /p\.username ilike/);
+  assert.match(sql, /p\.display_name ilike/);
+  assert.match(sql, /limit 20/);
+  assert.match(sql, /revoke all on function public\.admin_search_wallet_targets[\s\S]*?from public, anon/);
+  assert.match(auth, /rpc\("admin_search_wallet_targets"/);
+  assert.match(platform, /adminSearchWalletTargets/);
+  assert.match(html, /id="admin-wallet-search-query"/);
+  assert.match(html, /id="admin-wallet-search-results"/);
+});
