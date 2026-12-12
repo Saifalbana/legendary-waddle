@@ -3,7 +3,7 @@
 ## Release blockers
 
 - [ ] Create separate Supabase staging and production projects; configure project URLs and public anon keys for each environment.
-- [ ] Apply migrations 001–014 in numeric order in staging, including the gift repair, social graph, Ludo, Domino, reports/agencies/admin migrations. Record the applied versions and validate rollback/recovery procedures.
+- [ ] Apply migrations 001–015 in numeric order in staging, including the gift repair, social graph, Ludo, Domino, reports/agencies/admin migrations. Record the applied versions and validate rollback/recovery procedures.
 - [ ] Run PostgreSQL integration tests against a real Supabase-compatible database. Contract tests and successful web/APK builds do not prove that SQL migrations, RLS policies, RPCs, or realtime behavior work at runtime.
 - [ ] Validate every RLS policy and RPC using anon, user A, user B, room host, room member, agency manager, moderator, admin, owner, and service role. Test cross-user and cross-agency access explicitly.
 - [ ] Review SQL functions for SECURITY DEFINER safety, fixed search_path, authorization checks, transaction boundaries, race conditions, idempotency, and least privilege. Migration 013 now rejects conflicting retries for PK scores, XP awards, membership grants, payment orders, and payment settlement identifiers; this remains static-reviewed until PostgreSQL integration tests run. Obtain an independent security review before production.
@@ -19,7 +19,8 @@
 - [ ] Verify Supabase Realtime publication and subscriptions for private messages, rooms, game state, and relevant notifications; enforce authorization on every channel.
 - [ ] Complete profiles, follow/friend/block controls, privacy settings, account deletion/export, and secure media handling.
 - [x] Add PK battle schema and authenticated 4v4/8v8 create/join/start RPCs; expose create/join/start controls in the client. Score ingestion is service-role only.
-- [ ] Implement trusted PK score ingestion, winner settlement/rewards, anti-cheat, moderation and full multiplayer tests.
+- [x] Add service-role-only PK result settlement from server-recorded scores with row locking and retry-safe settled-state return.
+- [ ] Implement trusted PK score ingestion, reward distribution, anti-cheat, moderation and full multiplayer tests. Settlement is only as trustworthy as the backend score source.
 - [ ] Implement remaining game engines and client experiences (Dice, Rock-Paper-Scissors, Slot, Match-3, and any additional games confirmed in the product scope). Do not mark a game complete based on a menu item or placeholder.
 - [ ] Complete gift inventory/backpack, animated gift assets, gift history, creator earnings, and settlement/reconciliation.
 - [x] Add server-only XP award/idempotency ledger, level calculation, VIP/SVIP membership grant RPC and server-only payment order/settlement primitives.
