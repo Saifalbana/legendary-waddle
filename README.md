@@ -30,7 +30,7 @@
 
 انشر الدالة: supabase/functions/livekit-token/index.ts
 
-اضبط الأسرار في Supabase Functions: `LIVEKIT_API_KEY` و`LIVEKIT_API_SECRET` و`LIVEKIT_URL` و`APP_ORIGIN` (اختياري).
+اضبط الأسرار في Supabase Functions: `LIVEKIT_API_KEY` و`LIVEKIT_API_SECRET` و`LIVEKIT_URL` و`APP_ORIGIN` (إلزامي، ويجب أن يطابق أصل التطبيق).
 
 أضيفت واجهة عميل LiveKit في `src/platform.js` مع تحكم الميكروفون ومغادرة الغرفة؛ يلزم نشر الدالة وضبط الأسرار والتحقق من أذونات الميكروفون في Android قبل أن يعمل الاتصال.
 
@@ -57,7 +57,7 @@
 ## إعداد Supabase وتشغيل الواجهة
 1. انسخ `.env.example` إلى `.env.local`.
 2. ضع `VITE_SUPABASE_URL` و`VITE_SUPABASE_PUBLISHABLE_KEY` من إعدادات مشروع Supabase. لا تستخدم service-role key في تطبيق العميل.
-3. طبّق migrations 001–017 بالترتيب على مشروع Supabase تجريبي واختبر الصلاحيات قبل الإنتاج.
+3. طبّق migrations 001–019 بالترتيب على مشروع Supabase تجريبي واختبر الصلاحيات قبل الإنتاج.
 
 ```sh
 npm install
@@ -102,7 +102,7 @@ The Ludo panel now retrieves and displays the authoritative server state (seat, 
 
 ## حالة البناء التجريبي
 
-نجح GitHub Actions run `49015531545` على فرع `feature/lumora-platform-foundation`، وتم تنزيل artifact باسم `LUMORA-APK` والتحقق من احتوائه على `app-debug.apk`. هذه نسخة debug للتجربة وليست إصداراً إنتاجياً موقعاً. راجع `docs/PRODUCTION_CHECKLIST.md` لمعرفة ما تبقى قبل الإطلاق.
+نجح GitHub Actions run `49026493587` على commit `4c168af`، بما في ذلك اختبارات العقود وبناء الويب وبناء Android debug APK ورفع artifact باسم `LUMORA-APK` على فرع `feature/lumora-platform-foundation`، وتم تنزيل artifact باسم `LUMORA-APK` والتحقق من احتوائه على `app-debug.apk`. هذه نسخة debug للتجربة وليست إصداراً إنتاجياً موقعاً. راجع `docs/PRODUCTION_CHECKLIST.md` لمعرفة ما تبقى قبل الإطلاق.
 
 
 Migration 012 adds Supabase Storage buckets and policies for public avatars and private conversation media. Client helpers support validated image/audio uploads and expiring signed URLs. These changes still require applying and testing the migration in a staging Supabase project.
@@ -110,7 +110,7 @@ Migration 012 adds Supabase Storage buckets and policies for public avatars and 
 
 Migration 016 adds a staff-only wallet adjustment RPC and an admin panel to grant or deduct paid, Ludo, or Domino coins for any account (including hosts). Adjustments use the existing wallet ledger, require a reason, enforce idempotency, and write an audit-log entry. The target is selected by account UUID. This requires applying the migration to Supabase before the control becomes usable.
 
-Migration 017 adds a staff-only account search by username or display name (up to 20 matches) so administrators can select the target account before adjusting its wallet.
+Migration 017 adds a staff-only account search by username or display name (up to 20 matches) so administrators can select the target account before adjusting its wallet.\n\nMigration 018 hardens new-user profile and wallet provisioning, sanitizing generated usernames and creating the three default wallet rows safely.\n\nMigration 019 restricts the block-check helper to the authenticated caller's own identity, preventing it from being used to probe another user's block relationships.
 
 
 ## إدارة أرصدة المستخدمين والمضيفين
