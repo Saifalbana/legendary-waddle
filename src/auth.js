@@ -38,7 +38,7 @@ export async function getCurrentUser() {
 export async function getProfile(userId) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, display_name, avatar_url, coins')
+    .select('id, username, display_name, avatar_url, bio, level, xp')
     .eq('id', userId)
     .single();
 
@@ -63,7 +63,7 @@ export async function requestLiveKitToken(roomName) {
     connected: true,
     roomName: data.roomName,
     url: data.url,
-    tokenReceived: Boolean(data.token)
+    token: data.token
   };
 }
 
