@@ -79,3 +79,11 @@ test('gift seed migration provides a starter catalogue without touching wallet b
   assert.match(sql, /coin_price/);
   assert.doesNotMatch(sql, /wallets|wallet_transactions/);
 });
+
+test('access policies prevent client-side approval and privileged initial states', () => {
+  const sql = read('supabase/migrations/202612120004_lumora_access_hardening.sql');
+  assert.match(sql, /status='pending'/);
+  assert.match(sql, /grant insert\(owner_id,title,description,max_seats,is_private\)/);
+  assert.match(sql, /grant insert\(name,owner_id\)/);
+  assert.match(sql, /kind<>'system'/);
+});
