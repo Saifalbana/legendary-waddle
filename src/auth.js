@@ -180,10 +180,3 @@ export async function listGiftCatalog() {
   if (error) throw error;
   return data ?? [];
 }
-export async function joinGameSession(sessionId) {
-  const { data, error } = await supabase.rpc("join_game_session", {
-    p_session_id: sessionId
-  });
-  if (error) throw error;
-  return data;
-}
