@@ -63,3 +63,13 @@ Never commit `.env` files, Supabase service-role keys, LiveKit API secrets, paym
 - [ ] Apply migration 013 to Supabase staging and run PostgreSQL/RLS integration tests, including duplicate and conflicting idempotency-key races.
 - [ ] Integrate and verify a real payment provider webhook signature in a deployed trusted Edge Function; migration primitives alone do not process payments.
 - [ ] Add PK score source authentication, match settlement and anti-cheat before production use.
+
+
+## Migration 016 — staff wallet controls
+
+- [x] Add staff-only RPC to grant or deduct paid, Ludo, and Domino coins for any user/host account.
+- [x] Route adjustments through the existing wallet ledger with balance checks and idempotency.
+- [x] Require an adjustment reason and write an audit-log record containing actor, target, wallet, amount, and resulting balance.
+- [x] Add the administration panel and client RPC handler.
+- [ ] Apply migration 016 to Supabase staging and test owner/admin authorization, non-staff denial, all wallet kinds, insufficient-balance rejection, and duplicate/conflicting idempotency keys.
+- [ ] Add account search by username/display name in a paginated staff-only RPC; current control accepts the target account UUID.
