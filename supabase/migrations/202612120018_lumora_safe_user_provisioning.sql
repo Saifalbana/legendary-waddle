@@ -20,8 +20,8 @@ begin
     requested_username := 'user_' || substr(replace(new.id::text, '-', ''), 1, 8);
   end if;
 
-  clean_username := left(requested_username, 17) || '_' ||
-    substr(replace(new.id::text, '-', ''), 1, 6);
+  clean_username := left(requested_username, 7) || '_' ||
+    substr(replace(new.id::text, '-', ''), 1, 16);
 
   insert into public.profiles(id, username, display_name)
   values (
