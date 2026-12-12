@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift
+  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -169,4 +169,24 @@ if (joinGameButton) joinGameButton.addEventListener("click", async () => {
     const seat = await joinGameSession(sessionId);
     report("game-session-status", "انضممت إلى الجلسة في المقعد رقم " + seat);
   } catch (error) { report("game-session-status", "تعذر الانضمام: " + error.message); }
+});
+
+const socialFollowButton = byId("social-follow");
+if (socialFollowButton) socialFollowButton.addEventListener("click", async () => {
+  try {
+    const target = byId("social-user-id").value.trim();
+    if (!target) throw new Error("أدخل معرّف المستخدم");
+    await followUser(target);
+    const counts = await getProfileSocialCounts(target);
+    report("social-status", "تمت المتابعة. المتابعون: " + counts.followers_count + " · يتابع: " + counts.following_count);
+  } catch (error) { report("social-status", "تعذرت المتابعة: " + error.message); }
+});
+const socialBlockButton = byId("social-block");
+if (socialBlockButton) socialBlockButton.addEventListener("click", async () => {
+  try {
+    const target = byId("social-user-id").value.trim();
+    if (!target) throw new Error("أدخل معرّف المستخدم");
+    await blockUser(target);
+    report("social-status", "تم حظر المستخدم وإزالة المتابعة وطلب الصداقة المتبادل.");
+  } catch (error) { report("social-status", "تعذر الحظر: " + error.message); }
 });
