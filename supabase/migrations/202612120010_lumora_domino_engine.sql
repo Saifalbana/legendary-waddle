@@ -235,10 +235,24 @@ begin
   select tiles into hand from public.domino_private_hands
   where session_id=p_session_id and user_id=auth.uid() for update;
 
+  if jsonb_array_length(coalesce(game_row.state->'board','[]'::jsonb)) > 0 and exists (
+    select 1 from jsonb_array_elements(hand) h
+    where (h.value->>'a')::integer in (
+      (game_row.state->'board'->0->>'a')::integer,
+      (game_row.state->'board'->(jsonb_array_length(game_row.state->'board')-1)->>'b')::integer
+    )
+    or (h.value->>'b')::integer in (
+      (game_row.state->'board'->0->>'a')::integer,
+      (game_row.state->'board'->(jsonb_array_length(game_row.state->'board')-1)->>'b')::integer
+    )
+  ) then
+    raise exception 'you must play a matching tile before drawing';
+  end if;
+
   if coalesce((game_row.state->>'boneyard')::integer,0)>0 then
     -- Deterministic private draw from the undealt set, selected server-side.
     select jsonb_build_object('a',a,'b',b) into tile
-    from generate_series(0,6) a cross join generate_series(a,6) b
+    from generate_series(0,6) as x(a) cross join generate_series(a,6) as y(b)
     where not exists (
       select 1 from public.domino_private_hands h
       cross join lateral jsonb_array_elements(h.tiles) t
@@ -247,7 +261,7 @@ begin
     )
     and not exists (
       select 1 from jsonb_array_elements(coalesce(game_row.state->'board','[]'::jsonb)) t
-      where (t.value->>'a')::integer=a and (t.value->>'b')::integer=b
+      where least((t.value->>'a')::integer,(t.value->>'b')::integer)=a and greatest((t.value->>'a')::integer,(t.value->>'b')::integer)=b
     )
     order by random() limit 1;
     if tile is not null then
