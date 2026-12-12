@@ -98,7 +98,7 @@ end $$;
 
 create or replace function public.start_pk_battle(p_battle_id uuid)
 returns void language plpgsql security definer set search_path=public
-as $
+as $$
 declare battle_row public.pk_battles%rowtype; team_a integer; team_b integer;
 begin
  if auth.uid() is null then raise exception 'authentication required'; end if;
@@ -112,7 +112,7 @@ begin
    raise exception 'both teams must be full before start';
  end if;
  update public.pk_battles set status='live',starts_at=now() where id=p_battle_id;
-end $;
+end $$;
 
 create or replace function public.join_pk_battle(p_battle_id uuid,p_team smallint)
 returns void language plpgsql security definer set search_path=public
@@ -137,7 +137,7 @@ create or replace function public.record_pk_score(
 as $$
 begin
  if auth.role()<>'service_role' then raise exception 'service role required'; end if;
- if p_team not in (1,2) or p_points<=0 or p_points>1000000 or p_idempotency_key is null then
+ if p_team not in (1,2) or p_points<=0 or p_points>1000000 or p_idempotency_key is null or length(p_idempotency_key) not between 1 and 160 then
    raise exception 'invalid score event';
  end if;
  insert into public.pk_score_events(battle_id,team,points,idempotency_key)
@@ -148,7 +148,7 @@ begin
    team_b_score=team_b_score+case when p_team=2 then p_points else 0 end
  where id=p_battle_id and status='live';
  if not found then raise exception 'battle is not live'; end if;
-end $;
+end $$;
 
 create or replace function public.award_user_xp(
  p_user_id uuid,p_xp bigint,p_event_key text,p_reference_id text,p_idempotency_key text
@@ -176,20 +176,24 @@ end $$;
 create or replace function public.grant_membership(
  p_user_id uuid,p_tier text,p_duration_days integer,p_reference text
 ) returns uuid language plpgsql security definer set search_path=public
-as $
+as $$
 declare membership_id uuid;
 begin
  if auth.role()<>'service_role' then raise exception 'service role required'; end if;
- if p_tier not in ('vip','svip') or p_duration_days not between 1 and 3650 then
+ if p_user_id is null or p_tier not in ('vip','svip') or p_duration_days not between 1 and 3650
+    or p_reference is null or length(trim(p_reference)) not between 1 and 160 then
    raise exception 'invalid membership grant';
  end if;
- update public.memberships set status='expired'
- where user_id=p_user_id and status='active' and (ends_at is null or ends_at<=now());
- insert into public.memberships(user_id,tier,starts_at,ends_at,status)
- values(p_user_id,p_tier,now(),now()+make_interval(days=>p_duration_days),'active')
- returning id into membership_id;
+ insert into public.memberships(user_id,tier,starts_at,ends_at,status,grant_reference)
+ values(p_user_id,p_tier,now(),now()+make_interval(days=>p_duration_days),'active',p_reference)
+ on conflict(grant_reference) do nothing returning id into membership_id;
+ if membership_id is null then
+   select id into membership_id from public.memberships
+   where grant_reference=p_reference and user_id=p_user_id and tier=p_tier;
+   if membership_id is null then raise exception 'membership reference already used'; end if;
+ end if;
  return membership_id;
-end $;
+end $$;
 
 -- Payment order creation and settlement are server-only; never expose a client-side "paid" switch.
 create or replace function public.create_payment_order(
@@ -199,10 +203,22 @@ as $$
 declare order_id uuid;
 begin
  if auth.role()<>'service_role' then raise exception 'service role required'; end if;
+ if p_user_id is null or p_provider is null or length(trim(p_provider)) not between 1 and 40
+    or p_currency is null or length(trim(p_currency))<>3
+    or p_amount_minor<=0 or p_coins<=0 or p_idempotency_key is null
+    or length(p_idempotency_key) not between 1 and 160 then
+   raise exception 'invalid payment order';
+ end if;
  insert into public.payment_orders(user_id,provider,currency,amount_minor,coins,idempotency_key)
- values(p_user_id,p_provider,p_currency,p_amount_minor,p_coins,p_idempotency_key)
- on conflict(idempotency_key) do update set idempotency_key=excluded.idempotency_key
- returning id into order_id;
+ values(p_user_id,lower(trim(p_provider)),upper(trim(p_currency)),p_amount_minor,p_coins,p_idempotency_key)
+ on conflict(idempotency_key) do nothing returning id into order_id;
+ if order_id is null then
+   select id into order_id from public.payment_orders
+   where idempotency_key=p_idempotency_key and user_id=p_user_id
+     and provider=lower(trim(p_provider)) and currency=upper(trim(p_currency))
+     and amount_minor=p_amount_minor and coins=p_coins;
+   if order_id is null then raise exception 'idempotency key already used with different order details'; end if;
+ end if;
  return order_id;
 end $$;
 
@@ -215,11 +231,15 @@ begin
  if auth.role()<>'service_role' then raise exception 'service role required'; end if;
  select * into order_row from public.payment_orders where id=p_order_id for update;
  if not found then raise exception 'payment order not found'; end if;
+ if p_provider_payment_id is null or length(trim(p_provider_payment_id)) not between 1 and 200 then
+   raise exception 'verified provider payment id is required';
+ end if;
  if order_row.status='paid' then
+   if order_row.provider_payment_id<>trim(p_provider_payment_id) then raise exception 'order already settled with a different provider payment'; end if;
    return (select balance from public.wallets where user_id=order_row.user_id and kind='paid_coins');
  end if;
  if order_row.status<>'pending' then raise exception 'payment order is not pending'; end if;
- update public.payment_orders set status='paid',provider_payment_id=p_provider_payment_id,paid_at=now()
+ update public.payment_orders set status='paid',provider_payment_id=trim(p_provider_payment_id),paid_at=now()
  where id=p_order_id;
  balance_now:=public.apply_wallet_delta(order_row.user_id,'paid_coins',order_row.coins,
    'verified payment',p_order_id::text,'payment-order:'||p_order_id::text);
