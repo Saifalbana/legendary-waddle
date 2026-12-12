@@ -38,7 +38,7 @@ begin
   limit 1;
   if conversation_id is not null then return conversation_id; end if;
 
-  insert into public.conversations default values returning id into conversation_id;
+  insert into public.conversations(is_group,created_by) values(false,auth.uid()) returning id into conversation_id;
   insert into public.conversation_members(conversation_id,user_id)
   values(conversation_id,auth.uid()),(conversation_id,p_other_user);
   return conversation_id;
