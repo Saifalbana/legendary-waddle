@@ -96,3 +96,21 @@ test('gift transaction repair uses valid PL/pgSQL declarations and no escaped ne
   assert.match(sql, /for share/);
   assert.match(sql, /grant execute on function public\.send_gift/);
 });
+
+test('social graph migration exposes follow and block RPCs with message blocking', () => {
+  const sql = read('supabase/migrations/202612120007_lumora_social_graph.sql');
+  assert.match(sql, /create table public\.user_follows/);
+  assert.match(sql, /create table public\.user_blocks/);
+  assert.match(sql, /create or replace function public\.follow_user/);
+  assert.match(sql, /create or replace function public\.block_user/);
+  assert.match(sql, /as restrictive for insert/);
+});
+test('Ludo engine validates turns, dice and token movement on the server', () => {
+  const sql = read('supabase/migrations/202612120008_lumora_ludo_engine.sql');
+  assert.match(sql, /create or replace function public\.start_ludo_game/);
+  assert.match(sql, /create or replace function public\.roll_ludo_dice/);
+  assert.match(sql, /create or replace function public\.move_ludo_token/);
+  assert.match(sql, /not your turn/);
+  assert.match(sql, /a six is required to leave the yard/);
+  assert.match(sql, /status = 'finished'/);
+});
