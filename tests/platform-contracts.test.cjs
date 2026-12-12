@@ -121,3 +121,13 @@ test('block enforcement bypasses member RLS safely and prevents blocked direct c
   assert.match(sql, /security definer/);
   assert.match(sql, /is_blocked_between\(auth\.uid\(\), p_other_user\)/);
 });
+
+test('Domino engine stores private hands and validates server-side moves', () => {
+  const sql = read('supabase/migrations/202612120010_lumora_domino_engine.sql');
+  assert.match(sql, /create table public\.domino_private_hands/);
+  assert.match(sql, /using \(user_id = auth\.uid\(\)\)/);
+  assert.match(sql, /create or replace function public\.start_domino_game/);
+  assert.match(sql, /create or replace function public\.play_domino_tile/);
+  assert.match(sql, /tile does not match right end/);
+  assert.match(sql, /create or replace function public\.draw_domino_tile/);
+});
