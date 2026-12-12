@@ -310,3 +310,9 @@ export async function reviewAgencyApplication(agencyId, approve, note = "") {
   });
   if (error) throw error;
 }
+
+export async function getLudoState(sessionId) {
+  const { data, error } = await supabase.rpc("get_ludo_state", { p_session_id: sessionId });
+  if (error) throw error;
+  return data;
+}
