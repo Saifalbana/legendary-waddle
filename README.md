@@ -15,7 +15,7 @@
 
 ## قاعدة البيانات
 
-ملفات قاعدة البيانات بالترتيب:\n1. `supabase/migrations/202612120001_lumora_platform_foundation.sql` — الجداول الأساسية والمحافظ والأدوار وسياسات RLS.\n2. `supabase/migrations/202612120002_lumora_room_security.sql` — عضوية مالك الغرفة ودوال إدارة الغرف والمقاعد والوكالات.\n3. `supabase/migrations/202612120003_lumora_transactions_chat_games.sql` — المحادثات الخاصة وإرسال الهدايا بخصم ذري من الكونزات المدفوعة وإنشاء/الانضمام لجلسات الألعاب.\n4. `supabase/migrations/202612120004_lumora_access_hardening.sql` — تشديد الصلاحيات وتسجيل المستخدمين وطلبات الصداقة.\n5. `supabase/migrations/202612120005_seed_gift_catalog.sql` — هدايا البداية وأسعارها بالكونزات.\n\nطبّق الملفات الخمسة بهذا الترتيب على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
+ملفات قاعدة البيانات بالترتيب:\n1. `supabase/migrations/202612120001_lumora_platform_foundation.sql` — الجداول الأساسية والمحافظ والأدوار وسياسات RLS.\n2. `supabase/migrations/202612120002_lumora_room_security.sql` — عضوية مالك الغرفة ودوال إدارة الغرف والمقاعد والوكالات.\n3. `supabase/migrations/202612120003_lumora_transactions_chat_games.sql` — المحادثات الخاصة وإرسال الهدايا بخصم ذري من الكونزات المدفوعة وإنشاء/الانضمام لجلسات الألعاب.\n4. `supabase/migrations/202612120004_lumora_access_hardening.sql` — تشديد الصلاحيات وتسجيل المستخدمين وطلبات الصداقة.\n5. `supabase/migrations/202612120005_seed_gift_catalog.sql` — هدايا البداية وأسعارها بالكونزات.\n\nطبّق المايغريشن 001–011 بالترتيب الرقمي على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
 
 طبّق المايغريشن على مشروع Supabase تجريبي أولاً بعد مراجعة السياسات، ثم اختبرها بحسابات منفصلة قبل أي بيانات حقيقية.
 
@@ -34,7 +34,7 @@
 
 لا توجد تحويلات تلقائية بين هذه الأرصدة. دالة تعديل الرصيد مقيدة بدور service_role ولا ينبغي استدعاؤها من العميل.
 
-## تدفقات موصولة حالياً\n- إنشاء الغرف العامة وعرضها والانضمام إليها مع التحقق من عضوية الغرفة.\n- اتصال LiveKit وتشغيل/إيقاف الميكروفون وفق صلاحية الرمز.\n- إنشاء محادثة خاصة بين مستخدمين وإرسال رسائل نصية.\n- تحميل كتالوج الهدايا وإرسال هدية بخصم خادمي من `paid_coins` فقط.\n- إنشاء جلسات Ludo وDomino والانضمام إلى جلسة عبر RPC. هذه الجلسات ليست بعد محركات لعب كاملة أو مزامنة لحظية لحالة اللوحة.\n\n## الاختبارات والبناء\n\n`npm test` يشغّل اختبارات عقود أساسية. GitHub Actions مُعد لتشغيل الاختبارات وبناء الويب وAPK تجريبي عند دفع تغييرات فرع التطوير أو فتح طلب دمج. لا يوجد حتى الآن سجل تشغيل ناجح موثق لهذا الفرع.\n\n## تشغيل الواجهة
+## تدفقات موصولة حالياً\n- إنشاء الغرف العامة وعرضها والانضمام إليها مع التحقق من عضوية الغرفة.\n- اتصال LiveKit وتشغيل/إيقاف الميكروفون وفق صلاحية الرمز.\n- إنشاء محادثة خاصة بين مستخدمين وإرسال رسائل نصية.\n- تحميل كتالوج الهدايا وإرسال هدية بخصم خادمي من `paid_coins` فقط.\n- إنشاء جلسات Ludo وDomino والانضمام إلى جلسة عبر RPC. هذه الجلسات ليست بعد محركات لعب كاملة أو مزامنة لحظية لحالة اللوحة.\n\n## الاختبارات والبناء\n\n`npm test` يشغّل اختبارات عقود أساسية. GitHub Actions مُعد لتشغيل الاختبارات وبناء الويب وAPK تجريبي عند دفع تغييرات فرع التطوير أو فتح طلب دمج. آخر تشغيل موثق رقم `49015531545` نجح في اختبارات العقود وبناء الويب ومزامنة Capacitor وبناء Android debug APK ورفع ملف APK. هذا لا يغني عن اختبارات قاعدة البيانات والأجهزة الحقيقية.\n\n## تشغيل الواجهة
 ```sh
 npm install
 npm run dev
@@ -69,3 +69,8 @@ The Ludo engine is an initial playable rules core; it still needs live multiplay
 The admin panel also exposes a staff-only pending-agency queue with approve/reject actions. Agency managers receive the agency-scoped manager role only after staff approval.
 
 The Ludo panel now retrieves and displays the authoritative server state (seat, token positions, turn, dice and session status) through an authenticated player-only RPC.
+
+
+## حالة البناء التجريبي
+
+نجح GitHub Actions run `49015531545` على فرع `feature/lumora-platform-foundation`، وتم تنزيل artifact باسم `LUMORA-APK` والتحقق من احتوائه على `app-debug.apk`. هذه نسخة debug للتجربة وليست إصداراً إنتاجياً موقعاً. راجع `docs/PRODUCTION_CHECKLIST.md` لمعرفة ما تبقى قبل الإطلاق.
