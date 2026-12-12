@@ -4,7 +4,7 @@
   "description": "هذا الملف يحتوي على نموذج واجهات تفاعلي أولي لتطبيق LUMORA، يعمل محلياً في متصفح الهاتف أو الكمبيوتر دون تثبيت مكتبات.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0"
