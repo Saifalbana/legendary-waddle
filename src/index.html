@@ -59,6 +59,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
 </section>
 <section id="games" class="page">
  <div class="section-title"><h2>مدينة الألعاب</h2><span>نقاط افتراضية مجانية</span></div>
+ <div class="card"><h3>⚔️ منافسات PK الجماعية</h3><p class="muted">أنشئ منافسة 4 ضد 4 أو 8 ضد 8، ثم شارك رمز المعركة مع الفريقين.</p><select id="pk-team-size"><option value="4">4 ضد 4</option><option value="8">8 ضد 8</option></select><button class="gold" id="pk-create">إنشاء منافسة PK</button><input id="pk-battle-id" placeholder="معرّف المنافسة"><select id="pk-team"><option value="1">الفريق الأول</option><option value="2">الفريق الثاني</option></select><button id="pk-join">الانضمام للفريق</button><button id="pk-start">بدء المنافسة (المنشئ بعد اكتمال الفريقين)</button><p id="pk-status" class="muted"></p></div>
  <div class="card"><h2>🎡 عجلة الحظ</h2><p class="muted">للتسلية فقط: لا توجد رهانات أو أموال حقيقية أو سحب نقدي.</p><div class="wheel-wrap"><div class="pointer">▼</div><div id="wheel" class="wheel"></div></div><button class="gold" style="width:100%" onclick="spin()">أدر العجلة مجاناً</button><p id="wheelresult" class="muted" style="text-align:center"></p></div>
  <div class="card"><h2>🔺 لعبة الأهرامات</h2><p class="muted">اختر حجراً من كل صف وحاول الوصول إلى القمة. لعبة مهارة وحظ بنقاط تجريبية مجانية.</p><div id="pyramid" class="pyramid"></div><button class="gold" style="width:100%" onclick="resetPyramid()">لعبة جديدة</button><p id="pyrresult" class="muted" style="text-align:center"></p></div>
  <div class="grid">
