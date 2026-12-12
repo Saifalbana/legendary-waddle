@@ -136,7 +136,7 @@ end $$;
 create or replace function public.record_pk_score(
  p_battle_id uuid,p_team smallint,p_points bigint,p_idempotency_key text
 ) returns void language plpgsql security definer set search_path=public
-as $
+as $$
 declare existing_event public.pk_score_events%rowtype;
 begin
  if auth.role()<>'service_role' then raise exception 'service role required'; end if;
