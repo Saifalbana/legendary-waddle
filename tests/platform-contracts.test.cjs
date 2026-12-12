@@ -172,3 +172,12 @@ test('client media helpers validate file type and size and use signed URLs for p
   assert.match(auth, /createSignedUrl\(path, ttl\)/);
   assert.match(auth, /contentType: file\.type/);
 });
+
+
+test('initial transaction migration is syntactically prepared before later gift repair', () => {
+  const sql = read('supabase/migrations/202612120003_lumora_transactions_chat_games.sql');
+  const giftFunction = sql.slice(sql.indexOf('create or replace function public.send_gift'));
+  assert.match(giftFunction, /declare\s+gift_row public\.gifts%rowtype;\s+total_cost bigint;/);
+  assert.doesNotMatch(giftFunction, /\\\\n/);
+  assert.doesNotMatch(giftFunction, /declare\s+gift_row[^;]*;\s*declare\s+total_cost/);
+});
