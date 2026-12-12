@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication
+  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -211,13 +211,32 @@ if (socialBlockButton) socialBlockButton.addEventListener("click", async () => {
   } catch (error) { report("social-status", "تعذر الحظر: " + error.message); }
 });
 
+async function refreshLudoState() {
+  const id = byId("game-session-id").value.trim();
+  if (!id) throw new Error("أدخل معرّف جلسة لودو");
+  const state = await getLudoState(id);
+  const root = byId("ludo-board");
+  if (root) {
+    root.replaceChildren();
+    Object.entries(state.players || {}).forEach(([seat, player]) => {
+      const row = document.createElement("p");
+      row.textContent = "المقعد " + seat + ": " + (player.tokens || []).map((position, index) => "قطعة " + (index + 1) + "=" + position).join(" · ");
+      root.append(row);
+    });
+  }
+  report("game-session-status", "الدور: المقعد " + state.turn_seat + " · نتيجة النرد: " + (state.dice ?? "لم يُرمَ بعد") + " · الحالة: " + state.status);
+}
+const ludoRefresh = byId("ludo-refresh");
+if (ludoRefresh) ludoRefresh.addEventListener("click", async () => {
+  try { await refreshLudoState(); } catch (error) { report("game-session-status", error.message); }
+});
 const ludoStart = byId("ludo-start");
 if (ludoStart) ludoStart.addEventListener("click", async () => {
   try {
     const id = byId("game-session-id").value.trim();
     if (!id) throw new Error("أنشئ جلسة لودو أولاً");
     await startLudoGame(id);
-    report("game-session-status", "بدأت لعبة لودو. ينتظر دور اللاعب الأول.");
+    await refreshLudoState();
   } catch (error) { report("game-session-status", "تعذر بدء لودو: " + error.message); }
 });
 const ludoRoll = byId("ludo-roll");
@@ -226,6 +245,7 @@ if (ludoRoll) ludoRoll.addEventListener("click", async () => {
     const id = byId("game-session-id").value.trim();
     if (!id) throw new Error("أدخل معرّف جلسة لودو");
     const value = await rollLudoDice(id);
+    await refreshLudoState();
     report("game-session-status", "نتيجة النرد: " + value + ". اختر قطعة من 1 إلى 4.");
   } catch (error) { report("game-session-status", "تعذر رمي النرد: " + error.message); }
 });
@@ -236,8 +256,8 @@ if (ludoMove) ludoMove.addEventListener("click", async () => {
     const index = Number(byId("ludo-token-index").value) - 1;
     if (!id) throw new Error("أدخل معرّف جلسة لودو");
     if (!Number.isInteger(index) || index < 0 || index > 3) throw new Error("اختر قطعة من 1 إلى 4");
-    const state = await moveLudoToken(id, index);
-    report("game-session-status", "تم تحريك القطعة. الدور الحالي: " + state.turn_seat);
+    await moveLudoToken(id, index);
+    await refreshLudoState();
   } catch (error) { report("game-session-status", "تعذر تحريك القطعة: " + error.message); }
 });
 
