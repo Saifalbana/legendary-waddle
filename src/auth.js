@@ -274,3 +274,27 @@ export async function drawDominoTile(sessionId) {
   if (error) throw error;
   return data;
 }
+
+export async function submitReport(category, details, targetUserId = null, roomId = null) {
+  const { data, error } = await supabase.rpc("submit_report", {
+    p_category: category, p_details: details, p_target_user_id: targetUserId, p_room_id: roomId
+  });
+  if (error) throw error;
+  return data;
+}
+export async function applyForAgency(name) {
+  const { data, error } = await supabase.rpc("apply_for_agency", { p_name: name });
+  if (error) throw error;
+  return data;
+}
+export async function listOpenReports() {
+  const { data, error } = await supabase.rpc("list_open_reports");
+  if (error) throw error;
+  return data ?? [];
+}
+export async function reviewReport(reportId, status, note = "") {
+  const { error } = await supabase.rpc("review_report", {
+    p_report_id: reportId, p_status: status, p_note: note
+  });
+  if (error) throw error;
+}
