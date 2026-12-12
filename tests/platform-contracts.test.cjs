@@ -87,3 +87,12 @@ test('access policies prevent client-side approval and privileged initial states
   assert.match(sql, /grant insert\(name,owner_id\)/);
   assert.match(sql, /kind<>'system'/);
 });
+
+test('gift transaction repair uses valid PL/pgSQL declarations and no escaped newline tokens', () => {
+  const sql = read('supabase/migrations/202612120006_lumora_gift_transaction_repair.sql');
+  assert.match(sql, /declare\\s+gift_row[\\s\\S]*total_cost bigint[\\s\\S]*new_balance bigint[\\s\\S]*transfer_id uuid;/);
+  assert.doesNotMatch(sql, /\\\\n/);
+  assert.match(sql, /kind = 'paid_coins'/);
+  assert.match(sql, /for share/);
+  assert.match(sql, /grant execute on function public\\.send_gift/);
+});
