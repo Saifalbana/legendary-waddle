@@ -51,7 +51,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
 </section>
 <section id="rooms" class="page">
  <div class="section-title"><h2>الغرف الصوتية</h2><span>نسخة تجريبية للواجهة</span></div>
- <div class="card"><h2>🎙️ أنشئ غرفتك</h2><p class="muted">واجهة تجريبية؛ البث الصوتي المباشر يحتاج خادماً وخدمة صوت متصلة.</p><input id="roomname" placeholder="اسم الغرفة"><button class="gold" onclick="createRoom()">إنشاء غرفة تجريبية</button></div>
+ <div class="card"><h2>🎙️ أنشئ غرفتك</h2><p class="muted">واجهة تجريبية؛ البث الصوتي المباشر يحتاج خادماً وخدمة صوت متصلة.</p><input id="roomname" placeholder="اسم الغرفة"><button class="gold" id="create-live-room">إنشاء غرفة صوتية</button><p id="live-room-status" class="muted">يتطلب البث إعداد LiveKit على الخادم.</p></div>
  <div class="rooms" id="roomlist">
   <div class="room"><div class="roomicon">👑</div><h3>الغرفة الملكية</h3><p>● 32 متصلاً</p><button class="gold" style="margin-top:10px" onclick="toast('هذه غرفة عرض تجريبية وليست اتصالاً صوتياً حقيقياً')">دخول</button></div>
   <div class="room"><div class="roomicon">🌙</div><h3>ليالي لومورا</h3><p>● 18 متصلاً</p><button class="gold" style="margin-top:10px" onclick="toast('هذه غرفة عرض تجريبية وليست اتصالاً صوتياً حقيقياً')">دخول</button></div>
@@ -63,12 +63,12 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
  <div class="card"><h2>🔺 لعبة الأهرامات</h2><p class="muted">اختر حجراً من كل صف وحاول الوصول إلى القمة. لعبة مهارة وحظ بنقاط تجريبية مجانية.</p><div id="pyramid" class="pyramid"></div><button class="gold" style="width:100%" onclick="resetPyramid()">لعبة جديدة</button><p id="pyrresult" class="muted" style="text-align:center"></p></div>
  <div class="grid">
   <div class="tile"><span class="ico">🎲</span><span><b>لودو</b><small>قريباً</small></span></div>
-  <div class="tile"><span class="ico">🁫</span><span><b>دومينو</b><small>قريباً</small></span></div>
+  <button class="tile" id="create-domino"><span class="ico">🁫</span><span><b>دومينو</b><small>إنشاء جلسة</small></span></button>
   <div class="tile"><span class="ico">🃏</span><span><b>أونو</b><small>قريباً</small></span></div>
   <div class="tile"><span class="ico">♟️</span><span><b>شطرنج</b><small>قريباً</small></span></div>
  </div>
 </section>
-<section id="profile" class="page">
+<section id="messages" class="page"><div class="section-title"><h2>الرسائل الخاصة</h2><span>محادثات خاصة</span></div><div class="card"><h3>ابدأ محادثة</h3><input id="chat-user-id" placeholder="معرّف المستخدم UUID"><button class="gold" id="chat-create">فتح المحادثة</button><p id="chat-status" class="muted"></p><input id="chat-body" placeholder="اكتب رسالتك"><button class="gold" id="chat-send">إرسال الرسالة</button></div><div class="card"><h3>إرسال هدية</h3><input id="gift-user-id" placeholder="معرّف المستلم UUID"><select id="gift-catalog" style="width:100%;padding:12px;border-radius:12px;background:#10051c;color:white"><option value="">اختر هدية</option></select><input id="gift-quantity" type="number" min="1" max="100" value="1"><button class="gold" id="gift-send">إرسال بكونزات مدفوعة</button><p id="gift-status" class="muted"></p></div></section>\n<section id="profile" class="page">
  <div class="section-title"><h2>حسابي</h2><span>حساب LUMORA</span></div>
  <div class="card" id="auth-card">
   <h3>🔐 حسابك في لومورا</h3>
@@ -89,7 +89,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
 <nav class="bottom">
  <button class="active" data-page="home" onclick="showPage('home')"><strong>⌂</strong>الرئيسية</button>
  <button data-page="rooms" onclick="showPage('rooms')"><strong>🎙</strong>الغرف</button>
- <button data-page="games" onclick="showPage('games')"><strong>🎮</strong>الألعاب</button>
+ <button data-page="messages" onclick="showPage(&quot;messages&quot;)"><strong>✉</strong>الرسائل</button><button data-page="games" onclick="showPage('games')"><strong>🎮</strong>الألعاب</button>
  <button data-page="profile" onclick="showPage('profile')"><strong>♙</strong>حسابي</button>
 </nav>
 <div id="toast" class="toast"></div>
@@ -107,7 +107,7 @@ function resetPyramid(){chosen=[];pyramidLevel=0;document.getElementById('pyrres
 function saveName(){let n=document.getElementById('newname').value.trim();if(!n){toast('اكتب اسماً أولاً');return}document.getElementById('username').textContent=n;toast('تم تحديث الاسم على هذا الجهاز')}
 drawPyramid();updateCoins();
 </script>
-<script type="module">
+<script type="module" src="./platform.js"></script>\n<script type="module">
 import { signUp, signIn, signOut, getCurrentUser, getProfile } from "./auth.js";
 import { supabase } from "./supabase.js";
 
