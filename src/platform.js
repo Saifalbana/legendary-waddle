@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication
+  sendChatMessage, sendConversationMediaMessage, createConversationMediaUrl, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -104,6 +104,18 @@ if (byId("chat-create")) byId("chat-create").addEventListener("click", async () 
     report("chat-status", "تم فتح المحادثة: " + activeConversationId);
   } catch (error) { report("chat-status", "تعذر فتح المحادثة: " + error.message); }
 });
+if (byId("chat-media-send")) byId("chat-media-send").addEventListener("click", async () => {
+  try {
+    if (!activeConversationId) throw new Error("افتح محادثة أولاً");
+    const picker = byId("chat-media-file");
+    const file = picker?.files?.[0];
+    if (!file) throw new Error("اختر صورة أو تسجيلاً صوتياً أولاً");
+    await sendConversationMediaMessage(activeConversationId, file);
+    picker.value = "";
+    await refreshConversationMessages();
+    report("chat-status", "تم إرسال المرفق بنجاح.");
+  } catch (error) { report("chat-status", "تعذر إرسال المرفق: " + error.message); }
+});
 if (byId("chat-send")) byId("chat-send").addEventListener("click", async () => {
   try {
     if (!activeConversationId) throw new Error("افتح محادثة أولاً");
@@ -163,9 +175,32 @@ async function refreshConversationMessages() {
     const root = byId("chat-messages");
     root.replaceChildren();
     for (const message of messages) {
-      const item = document.createElement("p");
-      item.textContent = message.body || (message.kind === "image" ? "صورة" : "رسالة مرفقة");
+      const item = document.createElement("div");
       item.className = "muted";
+      const mine = message.sender_id === (await supabase.auth.getUser()).data.user?.id;
+      const label = document.createElement("small");
+      label.textContent = mine ? "أنت" : "المستخدم";
+      item.append(label);
+      if (message.kind === "image" && message.media_path) {
+        const url = await createConversationMediaUrl(message.media_path);
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = "صورة مرفقة";
+        image.loading = "lazy";
+        image.style.cssText = "display:block;max-width: min(100%, 320px);max-height:320px;border-radius:12px;margin:8px 0";
+        item.append(image);
+      } else if (message.kind === "audio" && message.media_path) {
+        const url = await createConversationMediaUrl(message.media_path);
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = url;
+        item.append(audio);
+      } else {
+        const body = document.createElement("p");
+        body.textContent = message.body || "مرفق";
+        item.append(body);
+      }
       root.append(item);
     }
   } catch (error) { report("chat-status", error.message); }
