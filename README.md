@@ -50,3 +50,14 @@ npm run dev
 - لا توجد حتى الآن اختبارات شاملة أو مراجعة أمنية مستقلة أو APK إنتاجي موثق.
 
 راجع docs/PRODUCTION_CHECKLIST.md قبل الإطلاق.
+
+## Additional backend migrations
+
+Apply these migrations after migration 005, in numeric order:
+
+- `202612120006_lumora_gift_transaction_repair.sql`: replaces the initial gift-transfer function with valid PL/pgSQL and keeps gift debits atomic and limited to paid coins.
+- `202612120007_lumora_social_graph.sql`: adds follows, blocks, follower counts, and authenticated social RPCs.
+- `202612120008_lumora_ludo_engine.sql`: adds server-authoritative Ludo session start, dice rolls, token movement, captures, and win detection.
+- `202612120009_lumora_block_enforcement_fix.sql`: applies block checks through a security-definer helper so message policies do not depend on another member's row visibility, and rejects blocked direct conversations.
+
+The Ludo engine is an initial playable rules core; it still needs live multiplayer UI state rendering, complete edge-case validation, and real Supabase integration testing before production.
