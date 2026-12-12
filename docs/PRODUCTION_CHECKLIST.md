@@ -76,3 +76,14 @@ Never commit `.env` files, Supabase service-role keys, LiveKit API secrets, paym
 
 - [x] Add staff-only paginated-by-limit account lookup (maximum 20 matches) by username/display name for selecting wallet adjustment targets.
 - [ ] Apply migration 017 to Supabase staging and verify staff-only search and privacy of results.
+
+
+## Hosted integration status (2026-12-13)
+
+- [x] Add a manual-only deployment workflow for the LiveKit token Edge Function; it requires explicit GitHub Actions secrets and does not deploy on push.
+- [ ] Configure the required GitHub Actions secrets and deploy to a dedicated Supabase staging project.
+- [ ] Verify the deployed function with authenticated room-member and non-member test accounts.
+- [ ] Apply migrations 001–020 to hosted staging only after reviewing remote migration history and taking a backup; run hosted RLS/RPC/Storage tests.
+- [ ] Confirm LiveKit Cloud room creation, token grants, audio publish/subscribe, reconnect, and Android microphone lifecycle on real devices.
+- [ ] Configure the production web origin and build-time Supabase URL/publishable key in the selected hosting provider.
+- [ ] Select a payment processor that onboards the legal business country and bank account; complete KYC and sandbox/live webhook verification before enabling paid coins.
