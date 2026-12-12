@@ -421,3 +421,23 @@ export async function createConversationMediaUrl(path, expiresIn = 300) {
   if (error) throw error;
   return data.signedUrl;
 }
+
+
+export async function adminAdjustWallet(targetUserId, walletKind, signedAmount, reason) {
+  const amount = Number(signedAmount);
+  if (!targetUserId || !Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 1000000000) {
+    throw new Error("بيانات تعديل الرصيد غير صحيحة");
+  }
+  const idempotencyKey = globalThis.crypto?.randomUUID
+    ? globalThis.crypto.randomUUID()
+    : "lumora-admin-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+  const { data, error } = await supabase.rpc("admin_adjust_wallet", {
+    p_target_user_id: targetUserId,
+    p_kind: walletKind,
+    p_amount: amount,
+    p_reason: reason,
+    p_idempotency_key: idempotencyKey
+  });
+  if (error) throw error;
+  return data;
+}
