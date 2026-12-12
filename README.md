@@ -61,3 +61,5 @@ Apply these migrations after migration 005, in numeric order:
 - `202612120009_lumora_block_enforcement_fix.sql`: applies block checks through a security-definer helper so message policies do not depend on another member's row visibility, and rejects blocked direct conversations.
 
 The Ludo engine is an initial playable rules core; it still needs live multiplayer UI state rendering, complete edge-case validation, and real Supabase integration testing before production.
+
+- `202612120010_lumora_domino_engine.sql`: adds a double-six Domino engine with private player hands, server-side tile placement, drawing, turn rotation, and blocked-game detection.
