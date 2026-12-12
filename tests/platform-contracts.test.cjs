@@ -357,3 +357,13 @@ test('block relationship helper cannot be used to probe another account', () => 
   assert.ok(sql.includes('revoke all on function public.conversation_has_blocked_peer(uuid, uuid) from public, anon'));
   assert.ok(sql.includes('grant execute on function public.conversation_has_blocked_peer(uuid, uuid) to authenticated'));
 });
+
+
+test('block-check helper requires caller membership before inspecting conversation peers', () => {
+  const sql = read('supabase/migrations/202612120020_lumora_block_probe_membership_guard.sql');
+  assert.match(sql, /p_user_id is distinct from auth\.uid\(\)/);
+  assert.match(sql, /caller_membership\.conversation_id = p_conversation_id/);
+  assert.match(sql, /caller_membership\.user_id = auth\.uid\(\)/);
+  assert.match(sql, /peer_membership\.user_id <> auth\.uid\(\)/);
+  assert.match(sql, /security definer[\s\S]*?set search_path = public/);
+});
