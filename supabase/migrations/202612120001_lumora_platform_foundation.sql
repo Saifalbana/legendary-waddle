@@ -268,17 +268,17 @@ $$;
 
 create or replace function public.is_conversation_member(cid uuid)
 returns boolean language sql stable security definer set search_path=public
-as $
+as $$
  select exists(select 1 from public.conversation_members cm where cm.conversation_id=cid and cm.user_id=auth.uid())
 $$;
 create or replace function public.is_room_member(rid uuid)
 returns boolean language sql stable security definer set search_path=public
-as $
+as $$
  select exists(select 1 from public.room_members rm where rm.room_id=rid and rm.user_id=auth.uid())
 $$;
 create or replace function public.is_game_player(sid uuid)
 returns boolean language sql stable security definer set search_path=public
-as $
+as $$
  select exists(select 1 from public.game_players gp where gp.session_id=sid and gp.user_id=auth.uid())
 $$;
 -- Wallet changes are server-only. Never expose this function to anon/authenticated clients.
