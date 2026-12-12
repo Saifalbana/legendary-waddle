@@ -58,3 +58,21 @@ jobs:
         with:
           name: LUMORA-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  database-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: ^2
+      - name: Initialize local Supabase project
+        run: supabase init --force
+      - name: Start local database services
+        run: supabase start -x studio,edge-runtime,logflare,vector,imgproxy,realtime,kong,postgrest,mailpit,supavisor,postgres-meta
+      - name: Apply every migration to a clean local database
+        run: supabase db reset --local --no-seed
+      - name: Verify migration history
+        run: supabase migration list --local
