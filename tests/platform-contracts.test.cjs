@@ -46,7 +46,7 @@ test('LiveKit token helper returns the short-lived token required by the SDK', (
 test('transaction migration protects chat, gifts and game membership', () => {
   const sql = read('supabase/migrations/202612120003_lumora_transactions_chat_games.sql');
   assert.match(sql, /create_direct_conversation/);
-  assert.match(sql, /created_by,auth\.uid\(\)/);
+  assert.match(sql, /values\(false,auth\.uid\(\)\)/);
   assert.match(sql, /create or replace function public\.send_gift/);
   assert.match(sql, /kind='paid_coins'/);
   assert.match(sql, /create or replace function public\.create_game_session/);
