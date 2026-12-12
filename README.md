@@ -22,7 +22,7 @@
 4. `supabase/migrations/202612120004_lumora_access_hardening.sql` — تشديد الصلاحيات وتسجيل المستخدمين وطلبات الصداقة.
 5. `supabase/migrations/202612120005_seed_gift_catalog.sql` — هدايا البداية وأسعارها بالكونزات.
 
-طبّق المايغريشن 001–014 بالترتيب الرقمي على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
+طبّق المايغريشن 001–015 بالترتيب الرقمي على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
 
 طبّق المايغريشن على مشروع Supabase تجريبي أولاً بعد مراجعة السياسات، ثم اختبرها بحسابات منفصلة قبل أي بيانات حقيقية.
 
@@ -87,6 +87,7 @@ The Ludo engine is an initial playable rules core; it still needs live multiplay
 - `202612120012_lumora_media_storage.sql`: adds avatar and private conversation media storage policies.
 - `202612120013_lumora_pk_progression_payments.sql`: adds PK battle, XP and membership grant, and server-side payment-order primitives.
 - `202612120014_lumora_domino_draw_validation.sql`: prevents drawing when a player can legally open the board with any tile.
+- `202612120015_lumora_pk_settlement.sql`: adds service-role-only PK winner settlement based on server-recorded scores.
 
 - `202612120011_lumora_reports_agencies_admin.sql`: adds user reports, staff-only report review, agency applications, staff approval, audit records, and a staff-only open-report queue.
 
