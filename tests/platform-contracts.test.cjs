@@ -334,3 +334,16 @@ test('LiveKit token endpoint requires secure transport, configured secrets, UUID
   assert.match(edge, /canPublish: \["host", "moderator", "speaker"\]/);
   assert.match(edge, /Request body too large/);
 });
+
+
+test('new-user provisioning generates valid unique usernames and creates default wallets safely', () => {
+  const sql = read('supabase/migrations/202612120018_lumora_safe_user_provisioning.sql');
+  assert.match(sql, /create or replace function public\.handle_new_user/);
+  assert.match(sql, /regexp_replace/);
+  assert.match(sql, /char_length\(requested_username\) < 3/);
+  assert.match(sql, /substr\(replace\(new\.id::text, '-', ''\), 1, 16\)/);
+  assert.match(sql, /on conflict \(id\) do nothing/);
+  assert.match(sql, /'paid_coins', 0/);
+  assert.match(sql, /'ludo_coins', 100/);
+  assert.match(sql, /'domino_coins', 100/);
+});
