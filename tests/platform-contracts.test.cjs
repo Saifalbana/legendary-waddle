@@ -152,3 +152,23 @@ test('Ludo board state is readable only by authenticated session players', () =>
   assert.match(sql, /create or replace function public\.get_ludo_state/);
   assert.match(sql, /not a player in this game/);
 });
+
+
+test('media storage migration separates public avatars from private conversation media', () => {
+  const sql = read('supabase/migrations/202612120012_lumora_media_storage.sql');
+  assert.match(sql, /lumora-avatars/);
+  assert.match(sql, /lumora-chat-media/);
+  assert.match(sql, /conversation members read chat media/);
+  assert.match(sql, /members upload chat media as themselves/);
+  assert.match(sql, /conversation_has_blocked_peer/);
+  assert.match(sql, /storage\.foldername\(name\)/);
+});
+
+test('client media helpers validate file type and size and use signed URLs for private chat media', () => {
+  const auth = read('src/auth.js');
+  assert.match(auth, /export async function uploadProfileAvatar/);
+  assert.match(auth, /export async function uploadConversationMedia/);
+  assert.match(auth, /15 \* 1024 \* 1024/);
+  assert.match(auth, /createSignedUrl\(path, ttl\)/);
+  assert.match(auth, /contentType: file\.type/);
+});
