@@ -114,3 +114,10 @@ test('Ludo engine validates turns, dice and token movement on the server', () =>
   assert.match(sql, /a six is required to leave the yard/);
   assert.match(sql, /status = 'finished'/);
 });
+
+test('block enforcement bypasses member RLS safely and prevents blocked direct chats', () => {
+  const sql = read('supabase/migrations/202612120009_lumora_block_enforcement_fix.sql');
+  assert.match(sql, /conversation_has_blocked_peer/);
+  assert.match(sql, /security definer/);
+  assert.match(sql, /is_blocked_between\(auth\.uid\(\), p_other_user\)/);
+});
