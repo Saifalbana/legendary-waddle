@@ -270,17 +270,17 @@ create or replace function public.is_conversation_member(cid uuid)
 returns boolean language sql stable security definer set search_path=public
 as $
  select exists(select 1 from public.conversation_members cm where cm.conversation_id=cid and cm.user_id=auth.uid())
-$;
+$$;
 create or replace function public.is_room_member(rid uuid)
 returns boolean language sql stable security definer set search_path=public
 as $
  select exists(select 1 from public.room_members rm where rm.room_id=rid and rm.user_id=auth.uid())
-$;
+$$;
 create or replace function public.is_game_player(sid uuid)
 returns boolean language sql stable security definer set search_path=public
 as $
  select exists(select 1 from public.game_players gp where gp.session_id=sid and gp.user_id=auth.uid())
-$;
+$$;
 -- Wallet changes are server-only. Never expose this function to anon/authenticated clients.
 create or replace function public.apply_wallet_delta(
  p_user_id uuid,p_kind public.wallet_kind,p_amount bigint,p_reason text,p_reference_id text default null,p_idempotency_key text default null
