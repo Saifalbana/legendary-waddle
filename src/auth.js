@@ -122,3 +122,61 @@ export async function manageLiveRoomMember(roomId, userId, role, seatNumber = nu
   });
   if (error) throw error;
 }
+
+export async function createGameSession(gameKey, settings = {}) {
+  const { data, error } = await supabase.rpc("create_game_session", {
+    p_game_key: gameKey,
+    p_settings: settings
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function joinGameSession(sessionId) {
+  const { data, error } = await supabase.rpc("join_game_session", {
+    p_session_id: sessionId
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function createDirectConversation(otherUserId) {
+  const { data, error } = await supabase.rpc("create_direct_conversation", {
+    p_other_user: otherUserId
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function sendChatMessage(conversationId, body) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("يجب تسجيل الدخول");
+  const { data, error } = await supabase.from("messages").insert({
+    conversation_id: conversationId,
+    sender_id: user.id,
+    kind: "text",
+    body: body.trim()
+  }).select("id,created_at").single();
+  if (error) throw error;
+  return data;
+}
+
+export async function sendPaidGift(recipientId, giftId, quantity = 1, idempotencyKey = crypto.randomUUID()) {
+  const { data, error } = await supabase.rpc("send_gift", {
+    p_recipient_id: recipientId,
+    p_gift_id: giftId,
+    p_quantity: quantity,
+    p_idempotency_key: idempotencyKey
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function listGiftCatalog() {
+  const { data, error } = await supabase.from("gifts")
+    .select("id,name,asset_url,coin_price")
+    .eq("is_active", true)
+    .order("coin_price", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
