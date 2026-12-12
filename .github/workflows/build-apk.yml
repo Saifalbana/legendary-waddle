@@ -74,5 +74,7 @@ jobs:
         run: supabase start -x studio,edge-runtime,logflare,vector,imgproxy,realtime,kong,postgrest,mailpit,supavisor,postgres-meta
       - name: Apply every migration to a clean local database
         run: supabase db reset --local --no-seed
+      - name: Run database security and schema tests
+        run: supabase test db
       - name: Verify migration history
         run: supabase migration list --local
