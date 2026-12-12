@@ -146,3 +146,24 @@ end;
 $$;
 revoke all on function public.list_open_reports() from public, anon;
 grant execute on function public.list_open_reports() to authenticated;
+
+
+create or replace function public.list_pending_agency_applications()
+returns table(id uuid,name text,owner_id uuid,created_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null or not public.has_staff_role() then raise exception 'staff permission required'; end if;
+  return query
+  select a.id,a.name,a.owner_id,a.created_at
+  from public.agencies a
+  where a.status='pending'
+  order by a.created_at asc
+  limit 100;
+end;
+$$;
+revoke all on function public.list_pending_agency_applications() from public, anon;
+grant execute on function public.list_pending_agency_applications() to authenticated;
