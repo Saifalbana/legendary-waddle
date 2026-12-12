@@ -43,7 +43,7 @@ Never commit `.env` files, Supabase service-role keys, LiveKit API secrets, paym
 
 ## Current implementation boundaries
 
-- Database migrations 001–012 and client code are present on the development branch; they have not been applied to a live Supabase project or validated with real PostgreSQL integration tests.
+- Database migrations 001–017 and client code are present on the development branch; they have not been applied to a live Supabase project or validated with real PostgreSQL integration tests.
 - Room creation/list/join, LiveKit token issuance source, and client microphone controls are present; real LiveKit deployment, secrets, device tests, and permission verification remain.
 - Direct conversation creation, text sending, history loading, and client realtime subscription code are present; storage/media upload, notifications, and production realtime authorization still need validation.
 - Gift catalogue and atomic paid-coin gift debit are present; complete creator revenue, settlement, refunds, inventory delivery, and concurrent transaction tests remain.
@@ -72,7 +72,7 @@ Never commit `.env` files, Supabase service-role keys, LiveKit API secrets, paym
 - [x] Require an adjustment reason and write an audit-log record containing actor, target, wallet, amount, and resulting balance.
 - [x] Add the administration panel and client RPC handler.
 - [ ] Apply migration 016 to Supabase staging and test owner/admin authorization, non-staff denial, all wallet kinds, insufficient-balance rejection, and duplicate/conflicting idempotency keys.
-- [ ] Add account search by username/display name in a paginated staff-only RPC; current control accepts the target account UUID.
+- [x] Add account search by username/display name in a staff-only RPC (maximum 20 matches); verify it against Supabase staging before production.
 
 - [x] Add staff-only paginated-by-limit account lookup (maximum 20 matches) by username/display name for selecting wallet adjustment targets.
 - [ ] Apply migration 017 to Supabase staging and verify staff-only search and privacy of results.
