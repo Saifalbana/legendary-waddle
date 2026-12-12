@@ -92,8 +92,8 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
   <button id="auth-logout">تسجيل الخروج</button>
   <p class="muted" id="auth-status">يمكنك إنشاء حساب أو تسجيل الدخول.</p>
  </div>
- <div class="profile-card" style="text-align:center"><div style="font-size:55px">👑</div><h2 id="username">ضيف لومورا</h2><span class="tag">عضو جديد</span><span class="tag">LUMORA</span><p class="muted">هذه بيانات تجريبية محفوظة على جهازك فقط.</p></div>
- <div class="card"><h3>تخصيص الاسم</h3><input id="newname" placeholder="اكتب اسمك"><button class="gold" onclick="saveName()">حفظ الاسم</button></div>
+ <div class="profile-card" style="text-align:center"><img id="profile-avatar" alt="الصورة الشخصية" style="width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid var(--gold)" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='50' fill='%234b1671'/%3E%3Ctext x='50' y='65' font-size='48' text-anchor='middle' fill='%23ffd36a'%3E♛%3C/text%3E%3C/svg%3E"><h2 id="username">ضيف لومورا</h2><span class="tag">عضو جديد</span><span class="tag">LUMORA</span><p class="muted">هذه بيانات تجريبية محفوظة على جهازك فقط.</p></div>
+ <div class="card"><h3>تخصيص الحساب</h3><label for="profile-avatar-file" class="muted">تغيير الصورة الشخصية</label><input id="profile-avatar-file" type="file" accept="image/jpeg,image/png,image/webp"><button class="gold" id="profile-avatar-upload">رفع الصورة الشخصية</button><p id="profile-avatar-status" class="muted"></p><input id="newname" placeholder="اكتب اسمك"><button class="gold" onclick="saveName()">حفظ الاسم</button></div>
  <div class="card"><h3>🪙 نقاط تجريبية</h3><h2 style="color:var(--gold)" id="profilecoins">1250</h2><p class="muted">هذه نقاط محلية للتجربة فقط، ولا تمثل الكونزات المدفوعة أو أرصدة لودو ودومينو.</p></div>
  <div class="card"><h3>🛡️ الإبلاغ عن إساءة</h3>
   <input id="report-target-user" placeholder="معرّف المستخدم (اختياري)">
@@ -128,7 +128,7 @@ drawPyramid();updateCoins();
 </script>
 <script type="module" src="./platform.js"></script>
 <script type="module">
-import { signUp, signIn, signOut, getCurrentUser, getProfile } from "./auth.js";
+import { signUp, signIn, signOut, getCurrentUser, getProfile, uploadProfileAvatar } from "./auth.js";
 import { supabase } from "./supabase.js";
 
 const status = document.getElementById("auth-status");
@@ -149,6 +149,7 @@ async function refreshAccount() {
     }
     const profile = await getProfile(user.id);
     document.getElementById("username").textContent = profile.display_name || profile.username;
+    if (profile.avatar_url) document.getElementById("profile-avatar").src = profile.avatar_url;
     showStatus("مرحباً بك في LUMORA، حسابك متصل بنجاح.");
   } catch (error) {
     showStatus("تعذر تحميل الحساب: " + error.message);
@@ -176,6 +177,19 @@ document.getElementById("auth-login").addEventListener("click", async () => {
   } catch (error) {
     showStatus("تعذر تسجيل الدخول: " + error.message);
   }
+});
+
+document.getElementById("profile-avatar-upload").addEventListener("click", async () => {
+  const status = document.getElementById("profile-avatar-status");
+  const file = document.getElementById("profile-avatar-file").files[0];
+  try {
+    if (!file) throw new Error("اختر صورة أولاً");
+    status.textContent = "جارٍ رفع الصورة...";
+    const url = await uploadProfileAvatar(file);
+    document.getElementById("profile-avatar").src = url;
+    document.getElementById("profile-avatar-file").value = "";
+    status.textContent = "تم تحديث الصورة الشخصية.";
+  } catch (error) { status.textContent = "تعذر تحديث الصورة: " + error.message; }
 });
 
 document.getElementById("auth-logout").addEventListener("click", async () => {
