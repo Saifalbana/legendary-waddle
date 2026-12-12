@@ -248,7 +248,7 @@ test('PK and payment migration has balanced PL/pgSQL dollar delimiters', () => {
   assert.doesNotMatch(sql, /end \$;/);
   assert.equal((sql.match(/\$\$/g) || []).length % 2, 0);
   assert.match(sql, /create or replace function public\.start_pk_battle[\s\S]*?end \$\$;/);
-  assert.match(sql, /create or replace function public\\.grant_membership[\\s\\S]*?grant_reference/);
+  assert.match(sql, /alter table public\\.memberships add column grant_reference text unique/);
 });
 
 test('payment and membership operations reject idempotency-key reuse with changed data', () => {
