@@ -115,3 +115,8 @@ Migration 017 adds a staff-only account search by username or display name (up t
 
 ## إدارة أرصدة المستخدمين والمضيفين
 تتضمن لوحة الإدارة بحثاً بالاسم أو اسم المستخدم، ثم منح أو خصم paid_coins أو ludo_coins أو domino_coins لأي حساب. يتطلب ذلك migrations 016 و017 ودور owner أو super_admin أو admin. كل تعديل يمر عبر دفتر المحفظة ويُسجل في audit_logs مع سبب العملية.
+
+
+### Local database integration tests
+
+The GitHub Actions workflow includes a separate local Supabase database job. It starts an isolated local stack, applies every SQL migration to a clean database, runs pgTAP schema/security assertions, and prints the local migration history. This validates migration compatibility against the Supabase local Postgres stack; it does not deploy or modify a hosted Supabase project. To run the same checks locally, install Docker and the Supabase CLI, then run `supabase init`, `supabase start`, `supabase db reset --local --no-seed`, and `supabase test db`.
