@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport
+  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -337,4 +337,35 @@ if (adminReportsButton) adminReportsButton.addEventListener("click", async () =>
     });
     report("admin-status", "عدد البلاغات المفتوحة: " + reports.length);
   } catch (error) { report("admin-status", "هذه الصفحة للمشرفين فقط: " + error.message); }
+});
+
+const adminAgenciesButton = byId("admin-load-agencies");
+if (adminAgenciesButton) adminAgenciesButton.addEventListener("click", async () => {
+  try {
+    const agencies = await listPendingAgencyApplications();
+    const root = byId("admin-agency-list");
+    root.replaceChildren();
+    agencies.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "room";
+      const title = document.createElement("p");
+      title.textContent = item.name + " · مقدم الطلب: " + item.owner_id;
+      const approve = document.createElement("button");
+      approve.className = "gold";
+      approve.textContent = "اعتماد الوكالة";
+      approve.addEventListener("click", async () => {
+        try { await reviewAgencyApplication(item.id, true); row.remove(); }
+        catch (error) { report("admin-status", error.message); }
+      });
+      const reject = document.createElement("button");
+      reject.textContent = "رفض الطلب";
+      reject.addEventListener("click", async () => {
+        try { await reviewAgencyApplication(item.id, false); row.remove(); }
+        catch (error) { report("admin-status", error.message); }
+      });
+      row.append(title, approve, reject);
+      root.append(row);
+    });
+    report("admin-status", "طلبات الوكالات المعلقة: " + agencies.length);
+  } catch (error) { report("admin-status", "هذه القائمة للمشرفين فقط: " + error.message); }
 });
