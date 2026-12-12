@@ -120,3 +120,17 @@ Migration 017 adds a staff-only account search by username or display name (up t
 ### Local database integration tests
 
 The GitHub Actions workflow includes a separate local Supabase database job. It starts an isolated local stack, applies every SQL migration to a clean database, runs pgTAP schema/security assertions, and prints the local migration history. This validates migration compatibility against the Supabase local Postgres stack; it does not deploy or modify a hosted Supabase project. To run the same checks locally, install Docker and the Supabase CLI, then run `supabase init`, `supabase start`, `supabase db reset --local --no-seed`, and `supabase test db`.
+
+
+## Hosted Supabase and LiveKit deployment
+
+A manual-only GitHub Actions workflow is provided at `.github/workflows/deploy-livekit.yml`. It links only the Supabase project selected through repository secrets, configures the LiveKit secrets in Supabase Edge Functions, and deploys only `livekit-token`. It does not apply database migrations or deploy automatically on pushes.
+
+Before running it, add these GitHub Actions repository secrets:
+
+- `SUPABASE_ACCESS_TOKEN`: a Supabase personal access token with permission to manage the target project.
+- `SUPABASE_PROJECT_REF`: the target Supabase project reference (use a staging project first).
+- `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVEKIT_URL`: credentials from the LiveKit Cloud project; the URL must use `wss://`.
+- `APP_ORIGIN`: the exact HTTPS origin serving the LUMORA app, without a trailing slash.
+
+Never put these values in source code, chat messages, or a committed env file. The workflow deploys the Edge Function only. Database migrations must first be reviewed and tested against the selected hosted staging project with a backup and a deliberate database-change approval.
