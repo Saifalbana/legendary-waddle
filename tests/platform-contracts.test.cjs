@@ -146,3 +146,9 @@ test('agency approval queue is restricted to staff', () => {
   assert.match(sql, /create or replace function public\.list_pending_agency_applications/);
   assert.match(sql, /if auth\.uid\(\) is null or not public\.has_staff_role\(\)/);
 });
+
+test('Ludo board state is readable only by authenticated session players', () => {
+  const sql = read('supabase/migrations/202612120008_lumora_ludo_engine.sql');
+  assert.match(sql, /create or replace function public\.get_ludo_state/);
+  assert.match(sql, /not a player in this game/);
+});
