@@ -63,3 +63,5 @@ Apply these migrations after migration 005, in numeric order:
 The Ludo engine is an initial playable rules core; it still needs live multiplayer UI state rendering, complete edge-case validation, and real Supabase integration testing before production.
 
 - `202612120010_lumora_domino_engine.sql`: adds a double-six Domino engine with private player hands, server-side tile placement, drawing, turn rotation, and blocked-game detection.
+
+- `202612120011_lumora_reports_agencies_admin.sql`: adds user reports, staff-only report review, agency applications, staff approval, audit records, and a staff-only open-report queue.
