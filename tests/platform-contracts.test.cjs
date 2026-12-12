@@ -270,3 +270,15 @@ test('Domino migration prevents drawing while the opening board is empty', () =>
   assert.match(sql, /for update/);
   assert.match(sql, /revoke all on function public\.draw_domino_tile\(uuid\) from public,anon/);
 });
+
+
+test('PK settlement is service-role only, locks the battle and settles from server scores', () => {
+  const sql = read('supabase/migrations/202612120015_lumora_pk_settlement.sql');
+  assert.match(sql, /auth\.role\(\)<>'service_role'/);
+  assert.match(sql, /for update/);
+  assert.match(sql, /team_a_score>battle_row\.team_b_score/);
+  assert.match(sql, /team_b_score>battle_row\.team_a_score/);
+  assert.match(sql, /status='settled'/);
+  assert.match(sql, /if battle_row\.status='settled' then[\s\S]*?return battle_row\.winner_team/);
+  assert.match(sql, /revoke all on function public\.settle_pk_battle\(uuid\) from public,anon,authenticated/);
+});
