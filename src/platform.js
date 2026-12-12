@@ -15,7 +15,32 @@ async function connectAudio(roomId) {
   if (liveKitRoom) await liveKitRoom.disconnect();
   liveKitRoom = new Room();
   liveKitRoom.on("disconnected", () => report("live-room-status", "انقطع الاتصال الصوتي."));
+  liveKitRoom.on("trackSubscribed", (track) => {
+    const element = track.attach();
+    element.autoplay = true;
+    element.playsInline = true;
+    element.style.display = "none";
+    document.body.append(element);
+  });
+  liveKitRoom.on("trackUnsubscribed", (track) => track.detach().forEach((element) => element.remove()));
   await liveKitRoom.connect(credentials.url, credentials.token);
+  const controls = byId("live-room-controls");
+  if (controls) {
+    controls.replaceChildren();
+    const mic = document.createElement("button");
+    mic.className = "gold";
+    mic.textContent = "تشغيل / إيقاف الميكروفون";
+    mic.addEventListener("click", async () => {
+      try {
+        await liveKitRoom.localParticipant.setMicrophoneEnabled(!liveKitRoom.localParticipant.isMicrophoneEnabled);
+        report("live-room-status", liveKitRoom.localParticipant.isMicrophoneEnabled ? "الميكروفون يعمل." : "الميكروفون مغلق.");
+      } catch (error) { report("live-room-status", "لا تملك صلاحية التحدث أو تعذر تشغيل الميكروفون: " + error.message); }
+    });
+    const leave = document.createElement("button");
+    leave.textContent = "مغادرة الغرفة";
+    leave.addEventListener("click", async () => { await liveKitRoom.disconnect(); controls.replaceChildren(); });
+    controls.append(mic, leave);
+  }
   report("live-room-status", "اتصلت بالغرفة الصوتية بنجاح.");
 }
 
