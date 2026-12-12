@@ -65,10 +65,11 @@ language plpgsql
 security definer
 set search_path = public
 as $$
-declare gift_row public.gifts%rowtype;
-declare total_cost bigint;
-declare new_balance bigint;
-declare transfer_id uuid;
+declare
+  gift_row public.gifts%rowtype;
+  total_cost bigint;
+  new_balance bigint;
+  transfer_id uuid;
 begin
   if auth.uid() is null then raise exception 'authentication required'; end if;
   if p_recipient_id is null or p_recipient_id=auth.uid() then raise exception 'invalid recipient'; end if;
