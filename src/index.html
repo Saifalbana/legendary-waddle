@@ -95,7 +95,14 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #714092;backgr
  <div class="profile-card" style="text-align:center"><div style="font-size:55px">👑</div><h2 id="username">ضيف لومورا</h2><span class="tag">عضو جديد</span><span class="tag">LUMORA</span><p class="muted">هذه بيانات تجريبية محفوظة على جهازك فقط.</p></div>
  <div class="card"><h3>تخصيص الاسم</h3><input id="newname" placeholder="اكتب اسمك"><button class="gold" onclick="saveName()">حفظ الاسم</button></div>
  <div class="card"><h3>🪙 نقاط تجريبية</h3><h2 style="color:var(--gold)" id="profilecoins">1250</h2><p class="muted">هذه نقاط محلية للتجربة فقط، ولا تمثل الكونزات المدفوعة أو أرصدة لودو ودومينو.</p></div>
- <div class="card"><h3>🛡️ الأمان والخصوصية</h3><p class="muted">قبل الإطلاق سنضيف تسجيل دخول آمن، بلاغات، حظر، ومراقبة للمحتوى.</p></div>
+ <div class="card"><h3>🛡️ الإبلاغ عن إساءة</h3>
+  <input id="report-target-user" placeholder="معرّف المستخدم (اختياري)">
+  <input id="report-target-room" placeholder="معرّف الغرفة (اختياري)">
+  <select id="report-category"><option value="harassment">مضايقة</option><option value="spam">رسائل مزعجة</option><option value="fraud">احتيال</option><option value="inappropriate_content">محتوى مخالف</option><option value="impersonation">انتحال شخصية</option><option value="other">أخرى</option></select>
+  <textarea id="report-details" placeholder="تفاصيل البلاغ"></textarea><button id="submit-report" class="gold">إرسال البلاغ</button><p id="report-status" class="muted"></p>
+ </div>
+ <div class="card"><h3>🏢 طلب إنشاء وكالة</h3><input id="agency-name" placeholder="اسم الوكالة"><button id="agency-apply" class="gold">إرسال طلب للإدارة</button><p id="agency-status" class="muted"></p></div>
+ <div class="card"><h3>🛠️ مركز مراجعة البلاغات</h3><p class="muted">يتطلب صلاحية مالك التطبيق أو مشرف أو إداري.</p><button id="admin-load-reports">تحميل البلاغات المفتوحة</button><p id="admin-status" class="muted"></p><div id="admin-report-list"></div></div>
 </section>
 </main>
 <nav class="bottom">
