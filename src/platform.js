@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, sendConversationMediaMessage, createConversationMediaUrl, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication
+  sendChatMessage, sendConversationMediaMessage, createConversationMediaUrl, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication, adminAdjustWallet
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -453,4 +453,26 @@ if (adminAgenciesButton) adminAgenciesButton.addEventListener("click", async () 
     });
     report("admin-status", "طلبات الوكالات المعلقة: " + agencies.length);
   } catch (error) { report("admin-status", "هذه القائمة للمشرفين فقط: " + error.message); }
+});
+
+
+const adminWalletButton = byId("admin-wallet-adjust");
+if (adminWalletButton) adminWalletButton.addEventListener("click", async () => {
+  try {
+    const target = byId("admin-wallet-user").value.trim();
+    const amount = Number(byId("admin-wallet-amount").value);
+    const action = byId("admin-wallet-action").value;
+    const kind = byId("admin-wallet-kind").value;
+    const reason = byId("admin-wallet-reason").value.trim();
+    if (!target) throw new Error("أدخل معرّف حساب المستخدم أو المضيف");
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000000) throw new Error("أدخل مبلغاً صحيحاً أكبر من صفر");
+    if (!reason) throw new Error("اكتب سبب العملية");
+    const signedAmount = action === "grant" ? amount : -amount;
+    const balance = await adminAdjustWallet(target, kind, signedAmount, reason);
+    report("admin-wallet-status", "تم تنفيذ العملية بنجاح. الرصيد الجديد: " + balance);
+    byId("admin-wallet-amount").value = "";
+    byId("admin-wallet-reason").value = "";
+  } catch (error) {
+    report("admin-wallet-status", "تعذر تعديل الرصيد: " + error.message);
+  }
 });
