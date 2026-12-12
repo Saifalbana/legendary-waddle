@@ -201,3 +201,14 @@ test('initial transaction migration contains a real line break before idempotenc
   assert.doesNotMatch(sql, /\\\\n  if p_idempotency_key/);
   assert.match(sql, /p_quantity>100 then raise exception 'invalid quantity'; end if;\n  if p_idempotency_key/);
 });
+
+
+test('profile avatar upload is available from the authenticated account screen', () => {
+  const auth = read('src/auth.js');
+  const html = read('src/index.html');
+  assert.match(auth, /export async function uploadProfileAvatar/);
+  assert.match(html, /id="profile-avatar-file"/);
+  assert.match(html, /id="profile-avatar-upload"/);
+  assert.match(html, /uploadProfileAvatar\(file\)/);
+  assert.match(html, /profile\.avatar_url/);
+});
