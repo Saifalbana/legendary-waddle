@@ -140,3 +140,9 @@ test('report and agency workflows enforce staff-only moderation and approval', (
   assert.match(sql, /create or replace function public\.apply_for_agency/);
   assert.match(sql, /create or replace function public\.review_agency_application/);
 });
+
+test('agency approval queue is restricted to staff', () => {
+  const sql = read('supabase/migrations/202612120011_lumora_reports_agencies_admin.sql');
+  assert.match(sql, /create or replace function public\.list_pending_agency_applications/);
+  assert.match(sql, /if auth\.uid\(\) is null or not public\.has_staff_role\(\)/);
+});
