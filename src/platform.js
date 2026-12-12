@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken
+  sendChatMessage, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, startDominoGame, getDominoState, playDominoTile, drawDominoTile
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -239,4 +239,61 @@ if (ludoMove) ludoMove.addEventListener("click", async () => {
     const state = await moveLudoToken(id, index);
     report("game-session-status", "تم تحريك القطعة. الدور الحالي: " + state.turn_seat);
   } catch (error) { report("game-session-status", "تعذر تحريك القطعة: " + error.message); }
+});
+
+async function refreshDominoBoard() {
+  const id = byId("domino-session-id")?.value.trim();
+  if (!id) throw new Error("أدخل معرّف جلسة الدومينو");
+  const state = await getDominoState(id);
+  const board = byId("domino-board");
+  const hand = byId("domino-hand");
+  if (board) board.textContent = (state.board || []).map(t => t.a + "|" + t.b).join("  ·  ") || "الطاولة فارغة";
+  if (hand) {
+    hand.replaceChildren();
+    (state.your_hand || []).forEach((tile, index) => {
+      const button = document.createElement("button");
+      button.className = "tile";
+      button.textContent = tile.a + " | " + tile.b;
+      button.addEventListener("click", async () => {
+        try {
+          const updated = await playDominoTile(id, index, byId("domino-side").value, byId("domino-flip").checked);
+          report("domino-status", updated.status === "finished" ? "انتهت اللعبة! الفائز بالمقعد " + updated.winner_seat : "تم وضع القطعة.");
+          await refreshDominoBoard();
+        } catch (error) { report("domino-status", error.message); }
+      });
+      hand.append(button);
+    });
+  }
+  report("domino-status", "دور المقعد " + state.turn_seat + " · قطع السحب: " + state.boneyard + " · مقعدك: " + state.your_seat);
+}
+const dominoStart = byId("domino-start");
+if (dominoStart) dominoStart.addEventListener("click", async () => {
+  try {
+    const id = byId("domino-session-id").value.trim();
+    if (!id) throw new Error("أنشئ جلسة دومينو أولاً");
+    await startDominoGame(id);
+    await refreshDominoBoard();
+  } catch (error) { report("domino-status", error.message); }
+});
+const dominoJoin = byId("domino-join");
+if (dominoJoin) dominoJoin.addEventListener("click", async () => {
+  try {
+    const id = byId("domino-session-id").value.trim();
+    if (!id) throw new Error("أدخل معرّف الجلسة");
+    const seat = await joinGameSession(id);
+    report("domino-status", "انضممت للمقعد " + seat);
+  } catch (error) { report("domino-status", error.message); }
+});
+const dominoRefresh = byId("domino-refresh");
+if (dominoRefresh) dominoRefresh.addEventListener("click", async () => {
+  try { await refreshDominoBoard(); } catch (error) { report("domino-status", error.message); }
+});
+const dominoDraw = byId("domino-draw");
+if (dominoDraw) dominoDraw.addEventListener("click", async () => {
+  try {
+    const id = byId("domino-session-id").value.trim();
+    const state = await drawDominoTile(id);
+    report("domino-status", state.result === "blocked" ? "اللعبة مغلقة بالتعادل." : "تم السحب أو تمرير الدور.");
+    await refreshDominoBoard();
+  } catch (error) { report("domino-status", error.message); }
 });
