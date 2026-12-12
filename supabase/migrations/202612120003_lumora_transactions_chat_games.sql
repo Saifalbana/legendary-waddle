@@ -51,6 +51,8 @@ grant execute on function public.create_direct_conversation(uuid) to authenticat
 revoke insert, update, delete on public.messages from authenticated;
 grant insert(conversation_id,sender_id,kind,body,media_path) on public.messages to authenticated;
 
+alter table public.gift_transfers add column if not exists idempotency_key text unique;
+
 -- Gift sending is a single atomic paid-coins transaction. The client cannot set price.
 create or replace function public.send_gift(
   p_recipient_id uuid,
@@ -72,7 +74,7 @@ begin
   if p_recipient_id is null or p_recipient_id=auth.uid() then raise exception 'invalid recipient'; end if;
   if p_quantity is null or p_quantity<1 or p_quantity>100 then raise exception 'invalid quantity'; end if;
   if p_idempotency_key is not null then
-    select id into transfer_id from public.gift_transfers where id::text=p_idempotency_key;
+    select id into transfer_id from public.gift_transfers where idempotency_key=p_idempotency_key;
     if transfer_id is not null then return transfer_id; end if;
   end if;
 
@@ -87,8 +89,8 @@ begin
   returning balance into new_balance;
   if not found then raise exception 'insufficient paid coins'; end if;
 
-  insert into public.gift_transfers(sender_id,recipient_id,gift_id,quantity,total_paid)
-  values(auth.uid(),p_recipient_id,p_gift_id,p_quantity,total_cost)
+  insert into public.gift_transfers(sender_id,recipient_id,gift_id,quantity,total_paid,idempotency_key)
+  values(auth.uid(),p_recipient_id,p_gift_id,p_quantity,total_cost,p_idempotency_key)
   returning id into transfer_id;
 
   insert into public.wallet_transactions(user_id,kind,amount,balance_after,reason,reference_id,idempotency_key)
