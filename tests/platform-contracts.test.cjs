@@ -260,3 +260,13 @@ test('payment and membership operations reject idempotency-key reuse with change
   assert.match(sql, /score idempotency key reused with different event/);
   assert.match(sql, /XP idempotency key reused with different event/);
 });
+
+
+test('Domino migration prevents drawing while the opening board is empty', () => {
+  const sql = read('supabase/migrations/202612120014_lumora_domino_draw_validation.sql');
+  assert.match(sql, /jsonb_array_length\(board\)=0/);
+  assert.match(sql, /play any tile to open the board before drawing/);
+  assert.match(sql, /you must play a matching tile before drawing/);
+  assert.match(sql, /for update/);
+  assert.match(sql, /revoke all on function public\.draw_domino_tile\(uuid\) from public,anon/);
+});
