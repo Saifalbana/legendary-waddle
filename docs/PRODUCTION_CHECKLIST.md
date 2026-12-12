@@ -8,7 +8,7 @@
 - [ ] Extend server-side transactions for paid coin credit, refunds, VIP purchase, mission rewards, game entry fees, gift inventory delivery, and payouts. The current gift-send RPC debits paid coins atomically but is not a full creator revenue/settlement system.
 - [ ] Integrate a payment provider available to the operating business; verify webhook signatures and payment state server-side. Never trust client payment success.
 - [ ] Configure LiveKit secrets and deploy the token function; the client connection and microphone controls are wired, but real deployment, device tests, reconnect handling, and host/speaker/listener permission tests remain.
-- [ ] Add realtime message subscriptions, secure media upload/storage policies, moderation, block/report flows, and push notifications. Direct conversation creation and text message sending are wired.
+- [ ] Enable Supabase Realtime for the messages table and test subscriptions, add secure media upload/storage policies, moderation, block/report flows, and push notifications. Direct conversation creation, text sending, history loading, and realtime subscription code are wired.
 - [ ] Implement authoritative game servers/state validation and playable boards for Ludo, Domino, Dice, RPS, Slot, Match-3, Uno, and Chess. Session creation/joining is wired for Ludo/Domino only; keep free Ludo/Domino balances separate from paid coins.
 - [ ] Build agency onboarding/approval, agency-scoped reports, PK teams, host activity accounting, commissions, and payout eligibility.
 - [ ] Build owner/admin/moderator dashboards with least-privilege permissions and audit trails.
