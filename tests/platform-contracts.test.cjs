@@ -42,3 +42,32 @@ test('LiveKit token helper returns the short-lived token required by the SDK', (
   assert.match(auth, /token: data\.token/);
   assert.match(auth, /data\.url/);
 });
+
+test('transaction migration protects chat, gifts and game membership', () => {
+  const sql = read('supabase/migrations/202612120003_lumora_transactions_chat_games.sql');
+  assert.match(sql, /create_direct_conversation/);
+  assert.match(sql, /created_by,auth\.uid\(\)/);
+  assert.match(sql, /create or replace function public\.send_gift/);
+  assert.match(sql, /kind='paid_coins'/);
+  assert.match(sql, /create or replace function public\.create_game_session/);
+  assert.match(sql, /create or replace function public\.join_game_session/);
+});
+
+test('access hardening keeps the three wallet types separate', () => {
+  const sql = read('supabase/migrations/202612120004_lumora_access_hardening.sql');
+  assert.match(sql, /revoke insert, update, delete on public\.game_sessions/);
+  assert.match(sql, /respond_friend_request/);
+  assert.match(sql, /'ludo_coins',100/);
+  assert.match(sql, /'domino_coins',100/);
+  assert.match(sql, /'paid_coins',0/);
+});
+
+test('platform UI connects to actual service helpers rather than demo room cards', () => {
+  const html = read('src/index.html');
+  const platform = read('src/platform.js');
+  assert.match(html, /id="create-live-room"/);
+  assert.match(html, /id="chat-create"/);
+  assert.match(platform, /requestLiveKitToken/);
+  assert.match(platform, /createDirectConversation/);
+  assert.match(platform, /sendPaidGift/);
+});
