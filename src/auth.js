@@ -235,3 +235,19 @@ export async function getProfileSocialCounts(profileId) {
   if (error) throw error;
   return Array.isArray(data) ? data[0] : data;
 }
+
+export async function startLudoGame(sessionId) {
+  const { data, error } = await supabase.rpc("start_ludo_game", { p_session_id: sessionId });
+  if (error) throw error;
+  return data;
+}
+export async function rollLudoDice(sessionId) {
+  const { data, error } = await supabase.rpc("roll_ludo_dice", { p_session_id: sessionId });
+  if (error) throw error;
+  return data;
+}
+export async function moveLudoToken(sessionId, tokenIndex) {
+  const { data, error } = await supabase.rpc("move_ludo_token", { p_session_id: sessionId, p_token_index: tokenIndex });
+  if (error) throw error;
+  return data;
+}
