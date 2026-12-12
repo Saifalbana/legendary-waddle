@@ -55,8 +55,7 @@ create table public.pk_score_events (
   created_at timestamptz not null default now()
 );
 
-alter table public.memberships add column grant_reference text;
-create unique index memberships_grant_reference_uidx on public.memberships(grant_reference) where grant_reference is not null;
+alter table public.memberships add column grant_reference text unique;
 
 create table public.progression_events (
   id uuid primary key default gen_random_uuid(),
