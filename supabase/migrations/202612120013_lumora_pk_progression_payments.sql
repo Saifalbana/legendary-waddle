@@ -136,7 +136,8 @@ end $$;
 create or replace function public.record_pk_score(
  p_battle_id uuid,p_team smallint,p_points bigint,p_idempotency_key text
 ) returns void language plpgsql security definer set search_path=public
-as $$
+as $
+declare existing_event public.pk_score_events%rowtype;
 begin
  if auth.role()<>'service_role' then raise exception 'service role required'; end if;
  if p_team not in (1,2) or p_points<=0 or p_points>1000000 or p_idempotency_key is null or length(p_idempotency_key) not between 1 and 160 then
@@ -144,7 +145,13 @@ begin
  end if;
  insert into public.pk_score_events(battle_id,team,points,idempotency_key)
  values(p_battle_id,p_team,p_points,p_idempotency_key) on conflict(idempotency_key) do nothing;
- if not found then return; end if;
+ if not found then
+   select * into existing_event from public.pk_score_events where idempotency_key=p_idempotency_key;
+   if existing_event.battle_id<>p_battle_id or existing_event.team<>p_team or existing_event.points<>p_points then
+     raise exception 'score idempotency key reused with different event';
+   end if;
+   return;
+ end if;
  update public.pk_battles set
    team_a_score=team_a_score+case when p_team=1 then p_points else 0 end,
    team_b_score=team_b_score+case when p_team=2 then p_points else 0 end
@@ -156,17 +163,23 @@ create or replace function public.award_user_xp(
  p_user_id uuid,p_xp bigint,p_event_key text,p_reference_id text,p_idempotency_key text
 ) returns integer language plpgsql security definer set search_path=public
 as $$
-declare new_xp bigint; new_level integer;
+declare new_level integer; event_id uuid; existing_event public.progression_events%rowtype;
 begin
  if auth.role()<>'service_role' then raise exception 'service role required'; end if;
  if p_xp<=0 or p_xp>100000 or p_idempotency_key is null or length(p_event_key) not between 1 and 80 then
    raise exception 'invalid XP award';
  end if;
- if exists(select 1 from public.progression_events where idempotency_key=p_idempotency_key) then
+ insert into public.progression_events(user_id,event_key,xp_awarded,reference_id,idempotency_key)
+ values(p_user_id,p_event_key,p_xp,p_reference_id,p_idempotency_key)
+ on conflict(idempotency_key) do nothing returning id into event_id;
+ if event_id is null then
+   select * into existing_event from public.progression_events where idempotency_key=p_idempotency_key;
+   if existing_event.user_id<>p_user_id or existing_event.xp_awarded<>p_xp
+      or existing_event.event_key<>p_event_key or existing_event.reference_id is distinct from p_reference_id then
+     raise exception 'XP idempotency key reused with different event';
+   end if;
    return (select level from public.profiles where id=p_user_id);
  end if;
- insert into public.progression_events(user_id,event_key,xp_awarded,reference_id,idempotency_key)
- values(p_user_id,p_event_key,p_xp,p_reference_id,p_idempotency_key);
  update public.profiles set xp=xp+p_xp,
    level=greatest(1,floor(sqrt((xp+p_xp)::numeric/100))::integer+1),
    updated_at=now()
