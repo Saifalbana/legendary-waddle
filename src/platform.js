@@ -1,0 +1,113 @@
+import { Room } from "livekit-client";
+import {
+  createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
+  requestLiveKitToken, createGameSession, createDirectConversation,
+  sendChatMessage, listGiftCatalog, sendPaidGift
+} from "./auth.js";
+
+let activeConversationId = null;
+let liveKitRoom = null;
+const byId = (id) => document.getElementById(id);
+const report = (id, message) => { if (byId(id)) byId(id).textContent = message; };
+
+async function connectAudio(roomId) {
+  const credentials = await requestLiveKitToken(roomId);
+  if (liveKitRoom) await liveKitRoom.disconnect();
+  liveKitRoom = new Room();
+  liveKitRoom.on("disconnected", () => report("live-room-status", "انقطع الاتصال الصوتي."));
+  await liveKitRoom.connect(credentials.url, credentials.token);
+  report("live-room-status", "اتصلت بالغرفة الصوتية بنجاح.");
+}
+
+async function refreshLiveRooms() {
+  const rooms = await listLiveRooms();
+  const root = byId("roomlist");
+  if (!root) return;
+  root.replaceChildren();
+  for (const room of rooms) {
+    const card = document.createElement("div");
+    card.className = "room";
+    const title = document.createElement("h3");
+    title.textContent = room.title;
+    const state = document.createElement("p");
+    state.textContent = room.status === "live" ? "● مباشر الآن" : "● مجدولة";
+    const enter = document.createElement("button");
+    enter.className = "gold";
+    enter.textContent = "دخول";
+    enter.addEventListener("click", async () => {
+      try {
+        if (room.status !== "live") throw new Error("الغرفة لم تبدأ بعد");
+        await joinLiveRoom(room.id);
+        await connectAudio(room.id);
+      } catch (error) { report("live-room-status", error.message); }
+    });
+    card.append(title, state, enter);
+    root.append(card);
+  }
+}
+
+const createRoomButton = byId("create-live-room");
+if (createRoomButton) createRoomButton.addEventListener("click", async () => {
+  try {
+    const title = byId("roomname").value.trim();
+    if (title.length < 2) throw new Error("اسم الغرفة يجب أن يتكون من حرفين على الأقل");
+    const room = await createLiveRoom({ title });
+    await setLiveRoomStatus(room.id, "live");
+    await connectAudio(room.id);
+    await refreshLiveRooms();
+  } catch (error) { report("live-room-status", "تعذر إنشاء الغرفة: " + error.message); }
+});
+
+for (const [buttonId, gameKey] of [["create-ludo", "ludo"], ["create-domino", "domino"]]) {
+  const button = byId(buttonId);
+  if (button) button.addEventListener("click", async () => {
+    try {
+      const sessionId = await createGameSession(gameKey);
+      report("game-session-status", "تم إنشاء جلسة " + gameKey + ": " + sessionId);
+    } catch (error) { report("game-session-status", error.message); }
+  });
+}
+
+if (byId("chat-create")) byId("chat-create").addEventListener("click", async () => {
+  try {
+    activeConversationId = await createDirectConversation(byId("chat-user-id").value.trim());
+    report("chat-status", "تم فتح المحادثة: " + activeConversationId);
+  } catch (error) { report("chat-status", "تعذر فتح المحادثة: " + error.message); }
+});
+if (byId("chat-send")) byId("chat-send").addEventListener("click", async () => {
+  try {
+    if (!activeConversationId) throw new Error("افتح محادثة أولاً");
+    const body = byId("chat-body").value.trim();
+    if (!body) throw new Error("اكتب رسالة أولاً");
+    await sendChatMessage(activeConversationId, body);
+    byId("chat-body").value = "";
+    report("chat-status", "تم إرسال الرسالة.");
+  } catch (error) { report("chat-status", "تعذر إرسال الرسالة: " + error.message); }
+});
+
+async function loadGiftCatalog() {
+  try {
+    const gifts = await listGiftCatalog();
+    const select = byId("gift-catalog");
+    if (!select) return;
+    for (const gift of gifts) {
+      const option = document.createElement("option");
+      option.value = gift.id;
+      option.textContent = gift.name + " — " + gift.coin_price + " كونز";
+      select.append(option);
+    }
+  } catch (error) { report("gift-status", "تعذر تحميل الهدايا: " + error.message); }
+}
+if (byId("gift-send")) byId("gift-send").addEventListener("click", async () => {
+  try {
+    const recipient = byId("gift-user-id").value.trim();
+    const giftId = byId("gift-catalog").value;
+    const quantity = Number(byId("gift-quantity").value);
+    if (!recipient || !giftId) throw new Error("أدخل المستلم واختر هدية");
+    const transferId = await sendPaidGift(recipient, giftId, quantity);
+    report("gift-status", "تم إرسال الهدية. رقم العملية: " + transferId);
+  } catch (error) { report("gift-status", "تعذر إرسال الهدية: " + error.message); }
+});
+
+refreshLiveRooms().catch(error => report("live-room-status", error.message));
+loadGiftCatalog();
