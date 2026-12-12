@@ -72,3 +72,23 @@ revoke update,delete on public.reports from authenticated;
 -- Never expose service-only wallet mutation to normal API roles.
 revoke all on function public.apply_wallet_delta(uuid,public.wallet_kind,bigint,text,text,text) from public,anon,authenticated;
 grant execute on function public.apply_wallet_delta(uuid,public.wallet_kind,bigint,text,text,text) to service_role;
+
+-- Force client-created friend requests and agency/room records into safe initial states.
+drop policy if exists "send friend request" on public.friendships;
+create policy "send friend request"
+on public.friendships for insert to authenticated
+with check(requester_id=auth.uid() and status='pending');
+
+revoke insert on public.rooms from authenticated;
+grant insert(owner_id,title,description,max_seats,is_private) on public.rooms to authenticated;
+
+revoke insert on public.agencies from authenticated;
+grant insert(name,owner_id) on public.agencies to authenticated;
+
+revoke insert on public.reports from authenticated;
+grant insert(reporter_id,target_user_id,room_id,category,details) on public.reports to authenticated;
+
+drop policy if exists "send message as self in member conversation" on public.messages;
+create policy "send message as self in member conversation"
+on public.messages for insert to authenticated
+with check(sender_id=auth.uid() and kind<>'system' and public.is_conversation_member(conversation_id));
