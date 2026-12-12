@@ -257,4 +257,6 @@ test('payment and membership operations reject idempotency-key reuse with change
   assert.match(sql, /membership reference already used/);
   assert.match(sql, /order already settled with a different provider payment/);
   assert.match(sql, /verified provider payment id is required/);
+  assert.match(sql, /score idempotency key reused with different event/);
+  assert.match(sql, /XP idempotency key reused with different event/);
 });
