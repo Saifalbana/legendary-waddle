@@ -20,6 +20,7 @@ export async function signIn(email, password) {
   });
 
   if (error) throw error;
+
   return data;
 }
 
@@ -44,3 +45,25 @@ export async function getProfile(userId) {
   if (error) throw error;
   return data;
 }
+export async function testLiveKitToken() {
+  const { data, error } = await supabase.functions.invoke(
+    'livekit-token',
+    {
+      body: { roomName: 'lumora-test' }
+    }
+  );
+
+  if (error) throw error;
+
+  if (!data?.token || !data?.url) {
+    throw new Error('لم يتم استلام بيانات LiveKit كاملة');
+  }
+
+  return {
+    connected: true,
+    roomName: data.roomName,
+    url: data.url,
+    tokenReceived: Boolean(data.token)
+  };
+}
+
