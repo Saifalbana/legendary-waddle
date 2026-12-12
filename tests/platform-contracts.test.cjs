@@ -29,6 +29,14 @@ test('profile client query only requests columns present in the schema', () => {
   assert.doesNotMatch(auth, /select\([^\n]*coins/);
 });
 
+test('room client helpers call the protected database RPCs', () => {
+  const auth = read('src/auth.js');
+  assert.match(auth, /rpc\("join_public_room"/);
+  assert.match(auth, /rpc\("set_room_status"/);
+  assert.match(auth, /rpc\("manage_room_member"/);
+  assert.match(auth, /from\("rooms"\)/);
+});
+
 test('LiveKit token helper returns the short-lived token required by the SDK', () => {
   const auth = read('src/auth.js');
   assert.match(auth, /token: data\.token/);
