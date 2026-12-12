@@ -15,7 +15,7 @@
 
 ## قاعدة البيانات
 
-ملفات قاعدة البيانات بالترتيب:\n1. `supabase/migrations/202612120001_lumora_platform_foundation.sql` — الجداول الأساسية والمحافظ والأدوار وسياسات RLS.\n2. `supabase/migrations/202612120002_lumora_room_security.sql` — عضوية مالك الغرفة ودوال إدارة الغرف والمقاعد والوكالات.\n3. `supabase/migrations/202612120003_lumora_transactions_chat_games.sql` — المحادثات الخاصة وإرسال الهدايا بخصم ذري من الكونزات المدفوعة وإنشاء/الانضمام لجلسات الألعاب.\n4. `supabase/migrations/202612120004_lumora_access_hardening.sql` — تشديد الصلاحيات وتسجيل المستخدمين وطلبات الصداقة.\n5. `supabase/migrations/202612120005_seed_gift_catalog.sql` — هدايا البداية وأسعارها بالكونزات.\n\nطبّق المايغريشن 001–011 بالترتيب الرقمي على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
+ملفات قاعدة البيانات بالترتيب:\n1. `supabase/migrations/202612120001_lumora_platform_foundation.sql` — الجداول الأساسية والمحافظ والأدوار وسياسات RLS.\n2. `supabase/migrations/202612120002_lumora_room_security.sql` — عضوية مالك الغرفة ودوال إدارة الغرف والمقاعد والوكالات.\n3. `supabase/migrations/202612120003_lumora_transactions_chat_games.sql` — المحادثات الخاصة وإرسال الهدايا بخصم ذري من الكونزات المدفوعة وإنشاء/الانضمام لجلسات الألعاب.\n4. `supabase/migrations/202612120004_lumora_access_hardening.sql` — تشديد الصلاحيات وتسجيل المستخدمين وطلبات الصداقة.\n5. `supabase/migrations/202612120005_seed_gift_catalog.sql` — هدايا البداية وأسعارها بالكونزات.\n\nطبّق المايغريشن 001–012 بالترتيب الرقمي على مشروع Supabase تجريبي أولاً. لم تُطبّق هذه الملفات تلقائياً ولم يُثبت نجاحها على مشروع Supabase فعلي.
 
 طبّق المايغريشن على مشروع Supabase تجريبي أولاً بعد مراجعة السياسات، ثم اختبرها بحسابات منفصلة قبل أي بيانات حقيقية.
 
@@ -74,3 +74,4 @@ The Ludo panel now retrieves and displays the authoritative server state (seat, 
 ## حالة البناء التجريبي
 
 نجح GitHub Actions run `49015531545` على فرع `feature/lumora-platform-foundation`، وتم تنزيل artifact باسم `LUMORA-APK` والتحقق من احتوائه على `app-debug.apk`. هذه نسخة debug للتجربة وليست إصداراً إنتاجياً موقعاً. راجع `docs/PRODUCTION_CHECKLIST.md` لمعرفة ما تبقى قبل الإطلاق.
+\n\nMigration 012 adds Supabase Storage buckets and policies for public avatars and private conversation media. Client helpers support validated image/audio uploads and expiring signed URLs. These changes still require applying and testing the migration in a staging Supabase project.\n
