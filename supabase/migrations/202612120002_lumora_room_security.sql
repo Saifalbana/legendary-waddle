@@ -132,3 +132,14 @@ grant execute on function public.join_public_room(uuid) to authenticated;
 
 -- Do not allow clients to join rooms by inserting arbitrary member roles directly.
 drop policy if exists "join room as listener only" on public.room_members;
+
+-- Scope agency reports to the manager's own agency (not any agency).
+drop policy if exists "agency reports visible to agency managers" on public.agency_reports;
+create policy "agency reports visible to agency managers"
+on public.agency_reports for select to authenticated
+using(public.is_staff() or exists(
+  select 1 from public.agency_members am
+  where am.agency_id=agency_reports.agency_id
+    and am.user_id=auth.uid()
+    and am.member_role='manager'
+));
