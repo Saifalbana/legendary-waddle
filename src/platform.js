@@ -8,7 +8,7 @@ import {
 
 let activeConversationId = null;
 let messageChannel = null;
-let liveKitRoom = null;
+let liveKitRoom = null;\nlet roomFilter = "all";
 const byId = (id) => document.getElementById(id);
 const report = (id, message) => { if (byId(id)) byId(id).textContent = message; };
 
@@ -16,7 +16,7 @@ async function connectAudio(roomId) {
   const credentials = await requestLiveKitToken(roomId);
   if (liveKitRoom) await liveKitRoom.disconnect();
   liveKitRoom = new Room();
-  liveKitRoom.on("disconnected", () => report("live-room-status", "انقطع الاتصال الصوتي."));
+  liveKitRoom.on("disconnected", () => { report("live-room-status", "انقطع الاتصال الصوتي."); renderAudioParticipants(); });\n  liveKitRoom.on("participantConnected", renderAudioParticipants);\n  liveKitRoom.on("participantDisconnected", renderAudioParticipants);\n  liveKitRoom.on("trackMuted", renderAudioParticipants);\n  liveKitRoom.on("trackUnmuted", renderAudioParticipants);
   liveKitRoom.on("trackSubscribed", (track) => {
     const element = track.attach();
     element.autoplay = true;
@@ -43,10 +43,36 @@ async function connectAudio(roomId) {
     leave.addEventListener("click", async () => { await liveKitRoom.disconnect(); controls.replaceChildren(); });
     controls.append(mic, leave);
   }
-  report("live-room-status", "اتصلت بالغرفة الصوتية بنجاح.");
+  renderAudioParticipants();\n  report("live-room-status", "اتصلت بالغرفة الصوتية بنجاح.");
 }
 
-async function refreshLiveRooms() {
+
+function renderAudioParticipants() {
+  const root = byId("live-room-participants");
+  if (!root) return;
+  root.replaceChildren();
+  if (!liveKitRoom) {
+    root.textContent = "لا يوجد اتصال صوتي نشط.";
+    return;
+  }
+  const participants = [liveKitRoom.localParticipant, ...liveKitRoom.remoteParticipants.values()];
+  for (const participant of participants) {
+    const card = document.createElement("div");
+    card.className = "tile";
+    const icon = document.createElement("span");
+    icon.className = "ico";
+    icon.textContent = participant.isSpeaking ? "🔊" : "🎙️";
+    const details = document.createElement("span");
+    const name = document.createElement("b");
+    name.textContent = participant.identity || "مشارك";
+    const state = document.createElement("small");
+    state.textContent = participant.isSpeaking ? "يتحدث الآن" : "متصل";
+    details.append(name, state);
+    card.append(icon, details);
+    root.append(card);
+  }
+}
+\nasync function refreshLiveRooms() {
   const rooms = await listLiveRooms();
   const root = byId("roomlist");
   if (!root) return;
@@ -213,7 +239,16 @@ if (byId("friend-request-send")) byId("friend-request-send").addEventListener("c
   } catch (error) { report("friend-status", "تعذر إرسال الطلب: " + error.message); }
 });
 
-refreshLiveRooms().catch(error => report("live-room-status", error.message));
+
+document.querySelectorAll("[data-room-filter]").forEach(button => {
+  button.addEventListener("click", async () => {
+    roomFilter = button.dataset.roomFilter || "all";
+    document.querySelectorAll("[data-room-filter]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    try { await refreshLiveRooms(); }
+    catch (error) { report("live-room-status", "تعذر تحميل الغرف: " + error.message); }
+  });
+});
+\nrefreshLiveRooms().catch(error => report("live-room-status", error.message));
 loadGiftCatalog();
 
 const joinGameButton = byId("join-game-session");
