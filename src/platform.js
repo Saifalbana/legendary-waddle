@@ -8,7 +8,8 @@ import {
 
 let activeConversationId = null;
 let messageChannel = null;
-let liveKitRoom = null;\nlet roomFilter = "all";
+let liveKitRoom = null;
+let roomFilter = "all";
 const byId = (id) => document.getElementById(id);
 const report = (id, message) => { if (byId(id)) byId(id).textContent = message; };
 
