@@ -72,6 +72,21 @@ input,select,textarea{border-radius:14px;background:#f8fafb;border-color:#e6ebef
 .gold{border:0;border-radius:15px;background:linear-gradient(135deg,#ffe000,#ffc629)}
 .bottom{min-height:68px;padding:7px 4px calc(7px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
 .bottom button{font-size:11px;min-width:62px}.bottom button strong{font-size:23px}.bottom button.active{color:#c49b00}
+
+/* LUMORA mobile layout consistency */
+:root{--bg:#f3f7fa;--ink:#20252b;--gold:#f3ca16;--muted:#8b949c;--line:#e9edf0}
+body{background:var(--bg);color:var(--ink);padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{height:68px;padding:9px 16px;background:linear-gradient(180deg,#ffdc00,#fff2ae);position:sticky;top:0}
+main{width:min(100%,760px);padding:14px 13px 30px;margin-inline:auto}
+.page{min-height:calc(100dvh - 160px)}
+.section-title{margin:18px 3px 12px;align-items:center}.section-title h2{font-size:19px;font-weight:900}
+.card,.tile,.room,.profile-card{border:1px solid #e9eef1;border-radius:19px;box-shadow:0 5px 18px #1d34400a}
+.card{padding:15px;margin-bottom:12px}.rooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.room{padding:13px;min-width:0}
+.bottom{min-height:72px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#ffffffF7;border-radius:18px 18px 0 0}
+.bottom button{min-width:65px;gap:4px}.bottom button strong{font-size:23px}
+input,select,textarea{border-radius:13px;background:#f8fafb;border:1px solid #e5eaee}
+.gold{border:0;border-radius:14px;background:linear-gradient(135deg,#ffe300,#ffc72d);color:#2b260d;font-weight:800}
+@media(max-width:380px){main{padding-inline:10px}.rooms{grid-template-columns:1fr}.bottom button{min-width:56px}}
 </style>
 </head>
 <body>
@@ -86,22 +101,15 @@ input,select,textarea{border-radius:14px;background:#f8fafb;border-color:#e6ebef
   <button class="tile" onclick="showPage(&quot;messages&quot;)"><span class="ico">🎁</span><span><b>متجر الهدايا</b><small>إرسال هدية بالكونزات</small></span></button>
   <button class="tile" onclick="showPage('profile')"><span class="ico">👑</span><span><b>VIP</b><small>ملفك وإنجازاتك</small></span></button>
  </div>
- <div class="section-title"><h2>غرف مميزة</h2><span>تجربة توضيحية</span></div>
- <div class="rooms">
-  <div class="room"><div class="roomicon">🎤 💜</div><h3>سهرة لومورا</h3><p>● 128 متصلاً · غرفة عامة</p></div>
-  <div class="room"><div class="roomicon">🎶 ✨</div><h3>أصدقاء السهر</h3><p>● 76 متصلاً · موسيقى وحديث</p></div>
- </div>
+ <div class="section-title"><h2>ابدأ رحلتك</h2><span>اختر ما تريد</span></div><div class="grid"><button class="tile" onclick="showPage('rooms')"><span class="ico">🎙️</span><span><b>استكشف الغرف</b><small>غرف عامة ومباشرة</small></span></button><button class="tile" onclick="showPage('moments')"><span class="ico">✨</span><span><b>اللحظات</b><small>منشورات المجتمع</small></span></button></div>
 </section>
 <section id="rooms" class="page active">
- <div class="section-title"><h2>الغرف الصوتية</h2><span>نسخة تجريبية للواجهة</span></div>
+ <div class="section-title"><h2>الغرف الصوتية</h2><span>الغرف المتاحة</span></div>
  <div class="card"><h2>🎙️ أنشئ غرفتك</h2><p class="muted">أنشئ غرفة عامة واتصل صوتياً عند إعداد خدمة LiveKit على الخادم.</p><input id="roomname" placeholder="اسم الغرفة"><button class="gold" id="create-live-room">إنشاء غرفة صوتية</button><p id="live-room-status" class="muted">يتطلب البث إعداد LiveKit على الخادم.</p></div>
- <div class="rooms" id="roomlist">
-  <div class="room"><div class="roomicon">👑</div><h3>الغرفة الملكية</h3><p>● 32 متصلاً</p><button class="gold" style="margin-top:10px" onclick="toast('هذه غرفة عرض تجريبية وليست اتصالاً صوتياً حقيقياً')">دخول</button></div>
-  <div class="room"><div class="roomicon">🌙</div><h3>ليالي لومورا</h3><p>● 18 متصلاً</p><button class="gold" style="margin-top:10px" onclick="toast('هذه غرفة عرض تجريبية وليست اتصالاً صوتياً حقيقياً')">دخول</button></div>
- </div>
+ <div class="rooms" id="roomlist"><div class="card muted">جارٍ تحميل الغرف من الخادم...</div></div>
 </section>
 <section id="games" class="page">
- <div class="section-title"><h2>مدينة الألعاب</h2><span>نقاط افتراضية مجانية</span></div>
+ <div class="section-title"><h2>مدينة الألعاب</h2><span>ألعاب ترفيهية</span></div>
  <div class="card"><h3>⚔️ منافسات PK الجماعية</h3><p class="muted">أنشئ منافسة 4 ضد 4 أو 8 ضد 8، ثم شارك رمز المعركة مع الفريقين.</p><select id="pk-team-size"><option value="4">4 ضد 4</option><option value="8">8 ضد 8</option></select><button class="gold" id="pk-create">إنشاء منافسة PK</button><input id="pk-battle-id" placeholder="معرّف المنافسة"><select id="pk-team"><option value="1">الفريق الأول</option><option value="2">الفريق الثاني</option></select><button id="pk-join">الانضمام للفريق</button><button id="pk-start">بدء المنافسة (المنشئ بعد اكتمال الفريقين)</button><p id="pk-status" class="muted"></p></div>
  <div class="card"><h2>🎡 عجلة الحظ</h2><p class="muted">للتسلية فقط: لا توجد رهانات أو أموال حقيقية أو سحب نقدي.</p><div class="wheel-wrap"><div class="pointer">▼</div><div id="wheel" class="wheel"></div></div><button class="gold" style="width:100%" onclick="spin()">أدر العجلة مجاناً</button><p id="wheelresult" class="muted" style="text-align:center"></p></div>
  <div class="card"><h2>🔺 لعبة الأهرامات</h2><p class="muted">اختر حجراً من كل صف وحاول الوصول إلى القمة. لعبة مهارة وحظ بنقاط تجريبية مجانية.</p><div id="pyramid" class="pyramid"></div><button class="gold" style="width:100%" onclick="resetPyramid()">لعبة جديدة</button><p id="pyrresult" class="muted" style="text-align:center"></p></div>
@@ -139,9 +147,9 @@ input,select,textarea{border-radius:14px;background:#f8fafb;border-color:#e6ebef
   <button id="auth-logout">تسجيل الخروج</button>
   <p class="muted" id="auth-status">يمكنك إنشاء حساب أو تسجيل الدخول.</p>
  </div>
- <div class="profile-card" style="text-align:center"><img id="profile-avatar" alt="الصورة الشخصية" style="width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid var(--gold)" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='50' fill='%234b1671'/%3E%3Ctext x='50' y='65' font-size='48' text-anchor='middle' fill='%23ffd36a'%3E♛%3C/text%3E%3C/svg%3E"><h2 id="username">ضيف لومورا</h2><span class="tag">عضو جديد</span><span class="tag">LUMORA</span><p class="muted">هذه بيانات تجريبية محفوظة على جهازك فقط.</p></div>
+ <div class="profile-card" style="text-align:center"><img id="profile-avatar" alt="الصورة الشخصية" style="width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid var(--gold)" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='50' fill='%234b1671'/%3E%3Ctext x='50' y='65' font-size='48' text-anchor='middle' fill='%23ffd36a'%3E♛%3C/text%3E%3C/svg%3E"><h2 id="username">ضيف لومورا</h2><span class="tag">عضو جديد</span><span class="tag">LUMORA</span><p class="muted">ملفك الشخصي وبيانات حسابك.</p></div>
  <div class="card"><h3>تخصيص الحساب</h3><label for="profile-avatar-file" class="muted">تغيير الصورة الشخصية</label><input id="profile-avatar-file" type="file" accept="image/jpeg,image/png,image/webp"><button class="gold" id="profile-avatar-upload">رفع الصورة الشخصية</button><p id="profile-avatar-status" class="muted"></p><input id="newname" placeholder="اكتب اسمك"><button class="gold" onclick="saveName()">حفظ الاسم</button></div>
- <div class="card"><h3>🪙 نقاط تجريبية</h3><h2 style="color:var(--gold)" id="profilecoins">1250</h2><p class="muted">هذه نقاط محلية للتجربة فقط، ولا تمثل الكونزات المدفوعة أو أرصدة لودو ودومينو.</p></div>
+ 
  <div class="card"><h3>🛡️ الإبلاغ عن إساءة</h3>
   <input id="report-target-user" placeholder="معرّف المستخدم (اختياري)">
   <input id="report-target-room" placeholder="معرّف الغرفة (اختياري)">
@@ -149,18 +157,7 @@ input,select,textarea{border-radius:14px;background:#f8fafb;border-color:#e6ebef
   <textarea id="report-details" placeholder="تفاصيل البلاغ"></textarea><button id="submit-report" class="gold">إرسال البلاغ</button><p id="report-status" class="muted"></p>
  </div>
  <div class="card"><h3>🏢 طلب إنشاء وكالة</h3><input id="agency-name" placeholder="اسم الوكالة"><button id="agency-apply" class="gold">إرسال طلب للإدارة</button><p id="agency-status" class="muted"></p></div>
- <div class="card"><h3>🪙 إدارة أرصدة المستخدمين والمضيفين</h3>
-  <p class="muted">ابحث عن الحساب بمعرّف المستخدم UUID، ثم امنح أو اخصم من أي محفظة. كل عملية تسجل في سجل التدقيق وتخضع لصلاحية الإدارة.</p>
-  <input id="admin-wallet-search-query" placeholder="ابحث باسم المستخدم أو الاسم الظاهر">
-  <button id="admin-wallet-search">بحث عن الحساب</button><div id="admin-wallet-search-results"></div>
-  <input id="admin-wallet-user" placeholder="معرّف الحساب المختار (UUID)" readonly>
-  <select id="admin-wallet-kind"><option value="paid_coins">العملات المدفوعة</option><option value="ludo_coins">عملات لودو</option><option value="domino_coins">عملات دومينو</option></select>
-  <select id="admin-wallet-action"><option value="grant">منح عملات</option><option value="deduct">خصم عملات</option></select>
-  <input id="admin-wallet-amount" type="number" min="1" max="1000000000" step="1" placeholder="عدد العملات">
-  <input id="admin-wallet-reason" maxlength="500" placeholder="سبب المنح أو الخصم">
-  <button id="admin-wallet-adjust" class="gold">تنفيذ العملية</button><p id="admin-wallet-status" class="muted"></p>
- </div>
- <div class="card"><h3>🛠️ مركز مراجعة البلاغات</h3><p class="muted">يتطلب صلاحية مالك التطبيق أو مشرف أو إداري.</p><button id="admin-load-reports">تحميل البلاغات المفتوحة</button><p id="admin-status" class="muted"></p><div id="admin-report-list"></div><hr><button id="admin-load-agencies">طلبات الوكالات المعلقة</button><div id="admin-agency-list"></div></div>
+ <div class="card" id="account-tools"><h3>إعدادات الحساب</h3><p class="muted">إدارة بياناتك وخصوصيتك وأمان حسابك ستظهر هنا بعد ربط وظائفها بالخادم.</p></div>
 </section>
 </main>
 <nav class="bottom">
@@ -171,15 +168,15 @@ input,select,textarea{border-radius:14px;background:#f8fafb;border-color:#e6ebef
 </nav>
 <div id="toast" class="toast"></div>
 <script>
-let balance=1250, spinning=false, pyramidLevel=0, chosen=[];
+let spinning=false, pyramidLevel=0, chosen=[];
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0)}
 function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600)}
-function updateCoins(){document.getElementById('coins').textContent=balance;document.getElementById('profilecoins').textContent=balance}
+function updateCoins(){}
 function gift(){toast('🎁 وصلت هدية تجريبية! سيتم تفعيل إرسال الهدايا الحقيقي لاحقاً.')}
 function createRoom(){let name=document.getElementById('roomname').value.trim();if(!name){toast('اكتب اسم الغرفة أولاً');return}let el=document.createElement('div');el.className='room';el.innerHTML='<div class="roomicon">🎙️</div><h3></h3><p>● غرفة تجريبية · أنت المضيف</p>';el.querySelector('h3').textContent=name;document.getElementById('roomlist').prepend(el);document.getElementById('roomname').value='';toast('تم إنشاء بطاقة الغرفة التجريبية')}
-function spin(){if(spinning)return;spinning=true;let wheel=document.getElementById('wheel');let prize=[10,20,30,50,100,5,15,25][Math.floor(Math.random()*8)];wheel.style.transform='rotate('+(1440+Math.floor(Math.random()*360))+'deg)';setTimeout(()=>{document.getElementById('wheelresult').textContent='مبروك! ربحت '+prize+' نقطة افتراضية 🎉';balance+=prize;updateCoins();spinning=false},3100)}
+function spin(){if(spinning)return;spinning=true;let wheel=document.getElementById('wheel');wheel.style.transform='rotate('+(1440+Math.floor(Math.random()*360))+'deg)';setTimeout(()=>{document.getElementById('wheelresult').textContent='انتهت الجولة الترفيهية. لا توجد مكافآت أو أرصدة مالية.';spinning=false},3100)}
 function drawPyramid(){let root=document.getElementById('pyramid');root.innerHTML='';for(let r=0;r<4;r++){let row=document.createElement('div');row.className='pyr-row';for(let c=0;c<=r;c++){let b=document.createElement('button');b.textContent=chosen[r]===c?'✓':'◆';b.classList.toggle('selected',chosen[r]===c);b.onclick=()=>pick(r,c);row.appendChild(b)}root.appendChild(row)}}
-function pick(r,c){if(r!==pyramidLevel){toast('اختر من الصف الحالي أولاً');return}chosen[r]=c;if(r===3){let win=Math.random()>.45;let msg=win?'وصلت إلى قمة الهرم! +40 نقطة 🎉':'انتهت الجولة، جرّب مرة أخرى';document.getElementById('pyrresult').textContent=msg;if(win){balance+=40;updateCoins()}pyramidLevel=4}else pyramidLevel++;drawPyramid()}
+function pick(r,c){if(r!==pyramidLevel){toast('اختر من الصف الحالي أولاً');return}chosen[r]=c;if(r===3){let win=Math.random()>.45;let msg=win?'وصلت إلى قمة الهرم! أحسنت 🎉':'انتهت الجولة، جرّب مرة أخرى';document.getElementById('pyrresult').textContent=msg;pyramidLevel=4}else pyramidLevel++;drawPyramid()}
 function resetPyramid(){chosen=[];pyramidLevel=0;document.getElementById('pyrresult').textContent='';drawPyramid()}
 function saveName(){let n=document.getElementById('newname').value.trim();if(!n){toast('اكتب اسماً أولاً');return}document.getElementById('username').textContent=n;toast('تم تحديث الاسم على هذا الجهاز')}
 drawPyramid();updateCoins();
