@@ -71,7 +71,7 @@ main{max-width:720px;padding:14px 13px 30px}
 input,select,textarea{border-radius:14px;background:#f8fafb;border-color:#e6ebef;padding:12px}
 .gold{border:0;border-radius:15px;background:linear-gradient(135deg,#ffe000,#ffc629)}
 .bottom{min-height:68px;padding:7px 4px calc(7px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
-.bottom button{font-size:11px;min-width:62px}.bottom button strong{font-size:23px}.bottom button.active{color:#c49b00}
+.bottom button{font-size:11px;min-width:62px}.bottom button strong{font-size:23px}.bottom button.active{color:#c49b00}.bottom [hidden]{display:none!important}
 
 /* LUMORA mobile layout consistency */
 :root{--bg:#f3f7fa;--ink:#20252b;--gold:#f3ca16;--muted:#8b949c;--line:#e9edf0}
@@ -106,7 +106,14 @@ input,select,textarea{border-radius:13px;background:#f8fafb;border:1px solid #e5
 <section id="rooms" class="page active">
  <div class="section-title"><h2>الغرف الصوتية</h2><button class="gold" type="button" onclick="showPage('games')">🎮 مركز الألعاب</button></div>
  <div class="card"><h2>🎙️ أنشئ غرفتك</h2><p class="muted">أنشئ غرفة عامة واتصل صوتياً عند إعداد خدمة LiveKit على الخادم.</p><input id="roomname" placeholder="اسم الغرفة"><button class="gold" id="create-live-room">إنشاء غرفة صوتية</button><p id="live-room-status" class="muted">يتطلب البث إعداد LiveKit على الخادم.</p></div>
+ <div class="grid room-filters" role="group" aria-label="تصفية الغرف">
+  <button class="tag" data-room-filter="all" aria-pressed="true">الكل</button>
+  <button class="tag" data-room-filter="live" aria-pressed="false">مباشر الآن</button>
+  <button class="tag" data-room-filter="scheduled" aria-pressed="false">المجدولة</button>
+ </div>
+ <p id="room-count" class="muted">جارٍ تحميل الغرف...</p>
  <div class="rooms" id="roomlist"><div class="card muted">جارٍ تحميل الغرف من الخادم...</div></div>
+ <div class="card"><h3>🎧 الاتصال الصوتي</h3><p id="live-room-status" class="muted">لم تدخل أي غرفة بعد.</p><div id="live-room-controls"></div><div id="live-room-participants" class="grid"></div></div>
 </section>
 <section id="games" class="page">
  <div class="section-title"><h2>مدينة الألعاب</h2><span>ألعاب ترفيهية</span></div>
