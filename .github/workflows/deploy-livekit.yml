@@ -1,0 +1,14 @@
+name: Deploy LUMORA LiveKit function
+
+on:
+  workflow_dispatch:
+
+jobs:
+  branch-selection-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the development branch
+        run: |
+          echo "::error::This entry point exists on the default branch only so GitHub can list the workflow."
+          echo "::error::Select feature/lumora-platform-foundation in the Run workflow branch selector."
+          exit 1
