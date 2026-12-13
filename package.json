@@ -1,7 +1,7 @@
 {
   "name": "lumora",
   "version": "1.0.0",
-  "description": "هذا الملف يحتوي على نموذج واجهات تفاعلي أولي لتطبيق LUMORA، يعمل محلياً في متصفح الهاتف أو الكمبيوتر دون تثبيت مكتبات.",
+  "description": "LUMORA social voice-room and community application",
   "main": "index.js",
   "scripts": {
     "test": "node --test",
@@ -16,7 +16,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/Saifalbana/legendary-waddle/issues"
   },
