@@ -76,8 +76,18 @@ function renderAudioParticipants() {
   const rooms = await listLiveRooms();
   const root = byId("roomlist");
   if (!root) return;
+  const filtered = roomFilter === "all" ? rooms : rooms.filter(room => room.status === roomFilter);
+  const count = byId("room-count");
+  if (count) count.textContent = "عدد الغرف: " + filtered.length;
   root.replaceChildren();
-  for (const room of rooms) {
+  if (!filtered.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "لا توجد غرف ضمن هذا التصنيف حالياً.";
+    root.append(empty);
+    return;
+  }
+  for (const room of filtered) {
     const card = document.createElement("div");
     card.className = "room";
     const title = document.createElement("h3");
