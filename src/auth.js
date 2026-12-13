@@ -450,3 +450,56 @@ export async function adminSearchWalletTargets(query) {
   if (error) throw error;
   return data ?? [];
 }
+
+export async function sendPhoneOtp(phone) {
+  const normalized = String(phone ?? "").trim();
+  if (!/^\+[1-9]\d{7,14}$/.test(normalized)) {
+    throw new Error("أدخل رقم الهاتف مع مفتاح الدولة، مثل +967...");
+  }
+  const { error } = await supabase.auth.signInWithOtp({
+    phone: normalized,
+    options: { channel: "sms" }
+  });
+  if (error) throw error;
+  return normalized;
+}
+
+export async function verifyPhoneOtp(phone, token) {
+  const normalized = String(phone ?? "").trim();
+  const code = String(token ?? "").trim();
+  if (!/^\+[1-9]\d{7,14}$/.test(normalized)) throw new Error("رقم الهاتف غير صالح");
+  if (!/^\d{4,8}$/.test(code)) throw new Error("رمز التحقق يجب أن يتكون من 4 إلى 8 أرقام");
+  const { data, error } = await supabase.auth.verifyOtp({
+    phone: normalized,
+    token: code,
+    type: "sms"
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function signInWithProvider(provider) {
+  if (!["google", "facebook", "apple"].includes(provider)) {
+    throw new Error("مزود تسجيل الدخول غير مدعوم");
+  }
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: window.location.origin }
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function updateDisplayName(displayName) {
+  const clean = String(displayName ?? "").trim();
+  if (clean.length < 2 || clean.length > 40) throw new Error("الاسم يجب أن يكون بين حرفين و40 حرفاً");
+  const user = await getCurrentUser();
+  if (!user) throw new Error("يجب تسجيل الدخول أولاً");
+  const { data, error } = await supabase.from("profiles")
+    .update({ display_name: clean })
+    .eq("id", user.id)
+    .select("id,display_name")
+    .single();
+  if (error) throw error;
+  return data;
+}
