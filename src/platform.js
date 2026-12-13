@@ -401,3 +401,67 @@ if (agencyButton) agencyButton.addEventListener("click", async () => {
   } catch (error) { report("agency-status", "تعذر تقديم الطلب: " + error.message); }
 });
 
+
+async function initializeStaffConsole() {
+  const nav = byId("admin-nav");
+  if (!nav) return;
+  try {
+    await adminSearchWalletTargets("lumora-access-check");
+    nav.hidden = false;
+  } catch {
+    nav.hidden = true;
+  }
+}
+
+const staffSearchButton = byId("admin-wallet-search");
+if (staffSearchButton) staffSearchButton.addEventListener("click", async () => {
+  const root = byId("admin-wallet-search-results");
+  const query = byId("admin-wallet-search-query").value.trim();
+  root.replaceChildren();
+  try {
+    const users = await adminSearchWalletTargets(query);
+    if (!users.length) {
+      root.textContent = "لا توجد حسابات مطابقة.";
+      return;
+    }
+    for (const user of users) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "tile";
+      button.style.width = "100%";
+      const label = document.createElement("span");
+      label.textContent = (user.display_name || user.username || "مستخدم") + " · @" + user.username + " · " + user.user_id;
+      button.append(label);
+      button.addEventListener("click", () => {
+        byId("admin-wallet-user").value = user.user_id;
+        report("admin-wallet-status", "تم اختيار الحساب: " + (user.display_name || user.username));
+      });
+      root.append(button);
+    }
+  } catch (error) {
+    root.textContent = "تعذر البحث: " + error.message;
+  }
+});
+
+const staffWalletButton = byId("admin-wallet-adjust");
+if (staffWalletButton) staffWalletButton.addEventListener("click", async () => {
+  try {
+    const target = byId("admin-wallet-user").value.trim();
+    const kind = byId("admin-wallet-kind").value;
+    const action = byId("admin-wallet-action").value;
+    const amount = Number(byId("admin-wallet-amount").value);
+    const reason = byId("admin-wallet-reason").value.trim();
+    if (!target) throw new Error("ابحث عن الحساب واختره أولاً");
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000000) throw new Error("أدخل كمية صحيحة أكبر من صفر");
+    if (reason.length < 4) throw new Error("اكتب سبباً واضحاً للعملية");
+    const signedAmount = action === "subtract" ? -amount : amount;
+    const balance = await adminAdjustWallet(target, kind, signedAmount, reason);
+    report("admin-wallet-status", "نجحت العملية. الرصيد بعد التعديل: " + balance);
+    byId("admin-wallet-amount").value = "";
+    byId("admin-wallet-reason").value = "";
+  } catch (error) {
+    report("admin-wallet-status", "تعذر تنفيذ العملية: " + error.message);
+  }
+});
+
+initializeStaffConsole();
