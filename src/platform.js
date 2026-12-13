@@ -3,7 +3,7 @@ import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
   requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
-  sendChatMessage, sendConversationMediaMessage, createConversationMediaUrl, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication, adminAdjustWallet, adminSearchWalletTargets
+  sendChatMessage, sendConversationMediaMessage, createConversationMediaUrl, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication
 } from "./auth.js";
 
 let activeConversationId = null;
@@ -400,101 +400,4 @@ if (agencyButton) agencyButton.addEventListener("click", async () => {
     report("agency-status", "تم استلام طلب الوكالة للمراجعة. الرقم: " + id);
   } catch (error) { report("agency-status", "تعذر تقديم الطلب: " + error.message); }
 });
-const adminReportsButton = byId("admin-load-reports");
-if (adminReportsButton) adminReportsButton.addEventListener("click", async () => {
-  try {
-    const reports = await listOpenReports();
-    const root = byId("admin-report-list");
-    root.replaceChildren();
-    reports.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "room";
-      const details = document.createElement("p");
-      details.textContent = item.category + " · " + item.details + " · " + (item.target_user_id || item.room_id || "");
-      const resolve = document.createElement("button");
-      resolve.textContent = "إغلاق البلاغ";
-      resolve.addEventListener("click", async () => {
-        try { await reviewReport(item.id, "resolved"); row.remove(); }
-        catch (error) { report("admin-status", error.message); }
-      });
-      row.append(details, resolve);
-      root.append(row);
-    });
-    report("admin-status", "عدد البلاغات المفتوحة: " + reports.length);
-  } catch (error) { report("admin-status", "هذه الصفحة للمشرفين فقط: " + error.message); }
-});
 
-const adminAgenciesButton = byId("admin-load-agencies");
-if (adminAgenciesButton) adminAgenciesButton.addEventListener("click", async () => {
-  try {
-    const agencies = await listPendingAgencyApplications();
-    const root = byId("admin-agency-list");
-    root.replaceChildren();
-    agencies.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "room";
-      const title = document.createElement("p");
-      title.textContent = item.name + " · مقدم الطلب: " + item.owner_id;
-      const approve = document.createElement("button");
-      approve.className = "gold";
-      approve.textContent = "اعتماد الوكالة";
-      approve.addEventListener("click", async () => {
-        try { await reviewAgencyApplication(item.id, true); row.remove(); }
-        catch (error) { report("admin-status", error.message); }
-      });
-      const reject = document.createElement("button");
-      reject.textContent = "رفض الطلب";
-      reject.addEventListener("click", async () => {
-        try { await reviewAgencyApplication(item.id, false); row.remove(); }
-        catch (error) { report("admin-status", error.message); }
-      });
-      row.append(title, approve, reject);
-      root.append(row);
-    });
-    report("admin-status", "طلبات الوكالات المعلقة: " + agencies.length);
-  } catch (error) { report("admin-status", "هذه القائمة للمشرفين فقط: " + error.message); }
-});
-
-
-const adminWalletSearchButton = byId("admin-wallet-search");
-if (adminWalletSearchButton) adminWalletSearchButton.addEventListener("click", async () => {
-  try {
-    const matches = await adminSearchWalletTargets(byId("admin-wallet-search-query").value);
-    const root = byId("admin-wallet-search-results");
-    root.replaceChildren();
-    matches.forEach(user => {
-      const choose = document.createElement("button");
-      choose.type = "button";
-      choose.textContent = user.display_name + " (@" + user.username + ") · " + (user.roles || []).join(", ");
-      choose.addEventListener("click", () => {
-        byId("admin-wallet-user").value = user.user_id;
-        report("admin-wallet-status", "تم اختيار الحساب @" + user.username);
-      });
-      root.append(choose);
-    });
-    report("admin-wallet-status", "نتائج البحث: " + matches.length);
-  } catch (error) {
-    report("admin-wallet-status", "تعذر البحث عن الحساب: " + error.message);
-  }
-});
-
-const adminWalletButton = byId("admin-wallet-adjust");
-if (adminWalletButton) adminWalletButton.addEventListener("click", async () => {
-  try {
-    const target = byId("admin-wallet-user").value.trim();
-    const amount = Number(byId("admin-wallet-amount").value);
-    const action = byId("admin-wallet-action").value;
-    const kind = byId("admin-wallet-kind").value;
-    const reason = byId("admin-wallet-reason").value.trim();
-    if (!target) throw new Error("أدخل معرّف حساب المستخدم أو المضيف");
-    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000000) throw new Error("أدخل مبلغاً صحيحاً أكبر من صفر");
-    if (!reason) throw new Error("اكتب سبب العملية");
-    const signedAmount = action === "grant" ? amount : -amount;
-    const balance = await adminAdjustWallet(target, kind, signedAmount, reason);
-    report("admin-wallet-status", "تم تنفيذ العملية بنجاح. الرصيد الجديد: " + balance);
-    byId("admin-wallet-amount").value = "";
-    byId("admin-wallet-reason").value = "";
-  } catch (error) {
-    report("admin-wallet-status", "تعذر تعديل الرصيد: " + error.message);
-  }
-});
