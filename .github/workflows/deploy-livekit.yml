@@ -3,12 +3,56 @@ name: Deploy LUMORA LiveKit function
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  branch-selection-guard:
+  deploy-livekit-token:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+      LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+      LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+      APP_ORIGIN: ${{ secrets.APP_ORIGIN }}
     steps:
-      - name: Require the development branch
+      - name: Checkout LUMORA development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/lumora-platform-foundation
+      - name: Validate deployment configuration
+        shell: bash
         run: |
-          echo "::error::This entry point exists on the default branch only so GitHub can list the workflow."
-          echo "::error::Select feature/lumora-platform-foundation in the Run workflow branch selector."
-          exit 1
+          set -euo pipefail
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF LIVEKIT_API_KEY LIVEKIT_API_SECRET LIVEKIT_URL APP_ORIGIN; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          case "$LIVEKIT_URL" in
+            wss://*) ;;
+            *) echo "::error::LIVEKIT_URL must start with wss://"; exit 1 ;;
+          esac
+          case "$APP_ORIGIN" in
+            https://*) ;;
+            http://localhost:*|http://127.0.0.1:*) ;;
+            *) echo "::error::APP_ORIGIN must be an https origin (localhost is allowed for testing)"; exit 1 ;;
+          esac
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: ^2
+      - name: Link the selected Supabase project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Configure LiveKit Edge Function secrets
+        run: |
+          supabase secrets set \
+            "LIVEKIT_API_KEY=$LIVEKIT_API_KEY" \
+            "LIVEKIT_API_SECRET=$LIVEKIT_API_SECRET" \
+            "LIVEKIT_URL=$LIVEKIT_URL" \
+            "APP_ORIGIN=$APP_ORIGIN" \
+            --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Deploy LiveKit token function
+        run: supabase functions deploy livekit-token --project-ref "$SUPABASE_PROJECT_REF"
