@@ -2,7 +2,7 @@ import { supabase } from "./supabase.js";
 import { Room } from "livekit-client";
 import {
   createLiveRoom, listLiveRooms, joinLiveRoom, setLiveRoomStatus,
-  requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation,
+  requestLiveKitToken, createGameSession, joinGameSession, createDirectConversation, adminAdjustWallet, adminSearchWalletTargets,
   sendChatMessage, sendConversationMediaMessage, createConversationMediaUrl, listConversationMessages, sendFriendRequest, listGiftCatalog, sendPaidGift, followUser, blockUser, getProfileSocialCounts, startLudoGame, rollLudoDice, moveLudoToken, getLudoState, startDominoGame, getDominoState, playDominoTile, drawDominoTile, submitReport, applyForAgency, listOpenReports, reviewReport, listPendingAgencyApplications, reviewAgencyApplication
 } from "./auth.js";
 
