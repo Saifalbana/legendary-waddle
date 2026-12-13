@@ -17,7 +17,11 @@ async function connectAudio(roomId) {
   const credentials = await requestLiveKitToken(roomId);
   if (liveKitRoom) await liveKitRoom.disconnect();
   liveKitRoom = new Room();
-  liveKitRoom.on("disconnected", () => { report("live-room-status", "انقطع الاتصال الصوتي."); renderAudioParticipants(); });\n  liveKitRoom.on("participantConnected", renderAudioParticipants);\n  liveKitRoom.on("participantDisconnected", renderAudioParticipants);\n  liveKitRoom.on("trackMuted", renderAudioParticipants);\n  liveKitRoom.on("trackUnmuted", renderAudioParticipants);
+  liveKitRoom.on("disconnected", () => { report("live-room-status", "انقطع الاتصال الصوتي."); renderAudioParticipants(); });
+  liveKitRoom.on("participantConnected", renderAudioParticipants);
+  liveKitRoom.on("participantDisconnected", renderAudioParticipants);
+  liveKitRoom.on("trackMuted", renderAudioParticipants);
+  liveKitRoom.on("trackUnmuted", renderAudioParticipants);
   liveKitRoom.on("trackSubscribed", (track) => {
     const element = track.attach();
     element.autoplay = true;
@@ -44,7 +48,8 @@ async function connectAudio(roomId) {
     leave.addEventListener("click", async () => { await liveKitRoom.disconnect(); controls.replaceChildren(); });
     controls.append(mic, leave);
   }
-  renderAudioParticipants();\n  report("live-room-status", "اتصلت بالغرفة الصوتية بنجاح.");
+  renderAudioParticipants();
+  report("live-room-status", "اتصلت بالغرفة الصوتية بنجاح.");
 }
 
 
@@ -73,7 +78,8 @@ function renderAudioParticipants() {
     root.append(card);
   }
 }
-\nasync function refreshLiveRooms() {
+
+async function refreshLiveRooms() {
   const rooms = await listLiveRooms();
   const root = byId("roomlist");
   if (!root) return;
@@ -259,7 +265,8 @@ document.querySelectorAll("[data-room-filter]").forEach(button => {
     catch (error) { report("live-room-status", "تعذر تحميل الغرف: " + error.message); }
   });
 });
-\nrefreshLiveRooms().catch(error => report("live-room-status", error.message));
+
+refreshLiveRooms().catch(error => report("live-room-status", error.message));
 loadGiftCatalog();
 
 const joinGameButton = byId("join-game-session");
