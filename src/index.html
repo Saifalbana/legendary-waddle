@@ -104,7 +104,7 @@ input,select,textarea{border-radius:13px;background:#f8fafb;border:1px solid #e5
  <div class="section-title"><h2>ابدأ رحلتك</h2><span>اختر ما تريد</span></div><div class="grid"><button class="tile" onclick="showPage('rooms')"><span class="ico">🎙️</span><span><b>استكشف الغرف</b><small>غرف عامة ومباشرة</small></span></button><button class="tile" onclick="showPage('moments')"><span class="ico">✨</span><span><b>اللحظات</b><small>منشورات المجتمع</small></span></button></div>
 </section>
 <section id="rooms" class="page active">
- <div class="section-title"><h2>الغرف الصوتية</h2><span>الغرف المتاحة</span></div>
+ <div class="section-title"><h2>الغرف الصوتية</h2><button class="gold" type="button" onclick="showPage('games')">🎮 مركز الألعاب</button></div>
  <div class="card"><h2>🎙️ أنشئ غرفتك</h2><p class="muted">أنشئ غرفة عامة واتصل صوتياً عند إعداد خدمة LiveKit على الخادم.</p><input id="roomname" placeholder="اسم الغرفة"><button class="gold" id="create-live-room">إنشاء غرفة صوتية</button><p id="live-room-status" class="muted">يتطلب البث إعداد LiveKit على الخادم.</p></div>
  <div class="rooms" id="roomlist"><div class="card muted">جارٍ تحميل الغرف من الخادم...</div></div>
 </section>
