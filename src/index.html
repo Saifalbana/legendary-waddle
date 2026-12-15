@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffdc00">
+<meta name="theme-color" content="#160f23">
 <title>LUMORA — عالمك أجمل</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -87,12 +87,54 @@ main{width:min(100%,760px);padding:14px 13px 30px;margin-inline:auto}
 input,select,textarea{border-radius:13px;background:#f8fafb;border:1px solid #e5eaee}
 .gold{border:0;border-radius:14px;background:linear-gradient(135deg,#ffe300,#ffc72d);color:#2b260d;font-weight:800}
 @media(max-width:380px){main{padding-inline:10px}.rooms{grid-template-columns:1fr}.bottom button{min-width:56px}}
+
+/* LUMORA visual system refresh — violet / champagne gold */
+:root{color-scheme:dark;--bg:#100b1c;--panel:#1b132b;--panel2:#241936;--purple:#8c55d9;--pink:#c18af5;--gold:#e9c36a;--muted:#b5a9c5;--line:#38294d;--ink:#f7f1ff;--soft:#2a1d3b}
+html,body{background:#100b1c!important;color:#f7f1ff}
+body{background:radial-gradient(ellipse at 50% -15%,#392052 0,#170f25 42%,#0d0916 100%)!important;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+header{height:72px;min-height:72px;padding:10px 16px;background:rgba(20,13,32,.94)!important;border-bottom:1px solid #49345e;box-shadow:0 8px 26px #05020b88;backdrop-filter:blur(18px)}
+.brand{color:#f5d98c!important;font-size:23px;letter-spacing:2px;text-shadow:0 0 18px #d7ad5b55}
+.brand small{color:#b9a3d1!important;letter-spacing:2.3px}
+.coins{background:linear-gradient(135deg,#332343,#21162e)!important;color:#f4d88e!important;border:1px solid #8b6a3e!important;box-shadow:0 4px 18px #0005}
+main{max-width:760px;padding:17px 14px 30px}
+.page{min-height:calc(100dvh - 170px)}
+.hero{background:radial-gradient(circle at 90% 10%,#6f4298 0,#38204f 38%,#21152f 100%)!important;border:1px solid #8c65a8!important;border-radius:25px!important;padding:23px 20px!important;color:#fff!important;box-shadow:0 14px 34px #05020b66,inset 0 1px #ffffff18!important}
+.hero:after{color:#f0d18b22!important}
+.hero h1{color:#ffe8b2!important;font-size:25px!important}
+.hero p{color:#e0d2ee!important}
+.gold{background:linear-gradient(135deg,#f4d991,#c99b4d)!important;color:#26172d!important;border:1px solid #f9e4ac!important;border-radius:14px!important;font-weight:900;box-shadow:0 6px 18px #0004!important}
+.section-title h2{color:#f4eaff!important;font-size:18px!important}
+.section-title span,.muted{color:#b9abc9!important}
+.card,.tile,.room,.profile-card{background:linear-gradient(145deg,#241832,#191124)!important;border:1px solid #49345d!important;color:#f6efff!important;box-shadow:0 8px 24px #05020b55!important;border-radius:19px!important}
+.card h2,.card h3,.room h3,.tile b{color:#f6eaff!important}
+.room{background:linear-gradient(145deg,#2a1c3c,#1a1228)!important}
+.tile .ico{background:linear-gradient(145deg,#50316c,#30203f)!important;border:1px solid #76558c!important}
+.rooms{gap:12px}
+.room p,.tile small{color:#b9a9cb!important}
+input,select,textarea{background:#130d1e!important;border:1px solid #4a365e!important;color:#f7efff!important}
+input::placeholder,textarea::placeholder{color:#8e7da2!important}
+input:focus,select:focus,textarea:focus{border-color:#d6b46b!important;box-shadow:0 0 0 3px #d6b46b22!important}
+.tag{background:#30213f!important;color:#e8d49a!important;border:1px solid #624977!important}
+#auth-card button:not(.gold),.card button:not(.gold){background:#30213f!important;color:#f3eaff!important;border:1px solid #58416c!important}
+#auth-card button.gold,.card button.gold{background:linear-gradient(135deg,#f4d991,#c99b4d)!important;color:#26172d!important}
+.bottom{min-height:76px;background:rgba(20,13,32,.96)!important;border-top:1px solid #49345e!important;border-radius:20px 20px 0 0!important;box-shadow:0 -10px 30px #05020b88!important;backdrop-filter:blur(18px)}
+.bottom button{color:#9f8bb5!important;min-width:0;flex:1;font-size:10px!important}
+.bottom button strong{font-size:21px!important}
+.bottom button.active{color:#f0cf83!important;text-shadow:0 0 14px #d5a84c55}
+.bottom button.active strong{filter:drop-shadow(0 0 7px #d9b86c66)}
+.wheel{border-color:#d6b46b!important}
+.pyr-row button{background:#30213f!important;color:#f4d991!important;border-color:#76558c!important}
+.pyr-row button.selected{background:#d9b96e!important;color:#24152e!important}
+#chat-messages,#ludo-board{background:#130d1e!important;border-color:#49345d!important;color:#f5edff!important}
+.toast{background:#f0d18b!important;color:#24152e!important}
+@media(max-width:380px){.bottom button{font-size:9px!important}.bottom button strong{font-size:19px!important}.hero h1{font-size:21px!important}}
+
 </style>
 </head>
 <body>
 <header><div class="brand">♛ LUMORA<small>CHAT • PLAY • CONNECT</small></div><button class="coins" onclick="showPage(&quot;profile&quot;)">حسابي ♙</button></header>
 <main>
-<section id="home" class="page">
+<section id="home" class="page active">
  <div class="hero"><h1>عالمك أجمل مع لومورا ✨</h1><p>تواصل، العب، كوّن صداقات، واكتشف عالماً من الغرف الصوتية والألعاب والهدايا.</p><button class="gold cta" onclick="showPage('rooms')">اكتشف الغرف الآن ←</button></div>
  <div class="section-title"><h2>اكتشف لومورا</h2><span>كل عالمك في مكان واحد</span></div>
  <div class="grid">
@@ -103,7 +145,7 @@ input,select,textarea{border-radius:13px;background:#f8fafb;border:1px solid #e5
  </div>
  <div class="section-title"><h2>ابدأ رحلتك</h2><span>اختر ما تريد</span></div><div class="grid"><button class="tile" onclick="showPage('rooms')"><span class="ico">🎙️</span><span><b>استكشف الغرف</b><small>غرف عامة ومباشرة</small></span></button><button class="tile" onclick="showPage('moments')"><span class="ico">✨</span><span><b>اللحظات</b><small>منشورات المجتمع</small></span></button></div>
 </section>
-<section id="rooms" class="page active">
+<section id="rooms" class="page">
  <div class="section-title"><h2>الغرف الصوتية</h2><button class="gold" type="button" onclick="showPage('games')">🎮 مركز الألعاب</button></div>
  <div class="card"><h2>🎙️ أنشئ غرفتك</h2><p class="muted">أنشئ غرفة عامة واتصل صوتياً عند إعداد خدمة LiveKit على الخادم.</p><input id="roomname" placeholder="اسم الغرفة"><button class="gold" id="create-live-room">إنشاء غرفة صوتية</button><p class="muted">يتطلب البث إعداد LiveKit على الخادم.</p></div>
  <div class="grid room-filters" role="group" aria-label="تصفية الغرف">
@@ -179,11 +221,12 @@ input,select,textarea{border-radius:13px;background:#f8fafb;border:1px solid #e5
  <div class="card" id="account-tools"><h3>إعدادات الحساب</h3><p class="muted">إدارة بياناتك وخصوصيتك وأمان حسابك ستظهر هنا بعد ربط وظائفها بالخادم.</p></div>
 </section>
 </main>
-<nav class="bottom">
-<button class="active" data-page="rooms" onclick="showPage('rooms')"><strong>🎙</strong>الغرف</button>
-<button data-page="moments" onclick="showPage('moments')"><strong>✨</strong>اللحظات</button>
+<nav class="bottom" aria-label="التنقل الرئيسي">
+<button class="active" data-page="home" onclick="showPage('home')"><strong>⌂</strong>الرئيسية</button>
+<button data-page="rooms" onclick="showPage('rooms')"><strong>🎙</strong>الغرف</button>
+<button data-page="games" onclick="showPage('games')"><strong>🎮</strong>الألعاب</button>
 <button data-page="messages" onclick="showPage('messages')"><strong>💬</strong>الرسائل</button>
-<button data-page="profile" onclick="showPage('profile')"><strong>♙</strong>أنا</button>
+<button data-page="profile" onclick="showPage('profile')"><strong>♙</strong>حسابي</button>
 <button data-page="admin" id="admin-nav" hidden onclick="showPage('admin')"><strong>🛡</strong>الإدارة</button>
 </nav>
 <div id="toast" class="toast"></div>
