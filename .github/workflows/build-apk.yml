@@ -5,10 +5,18 @@ on:
   push:
     branches:
       - main
+      - feature/lumora-platform-foundation
+      - lumora/stabilize-auth-flow
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
     steps:
       - name: Checkout
@@ -18,6 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -27,6 +36,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Build web app
+        run: npm run build
 
       - name: Sync Android
         run: npx cap sync android
