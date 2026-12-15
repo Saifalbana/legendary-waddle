@@ -168,9 +168,13 @@ document.getElementById("auth-logout").addEventListener("click", async () => {
   }
 });
 
-supabase.auth.onAuthStateChange(() => {
-  refreshAccount();
-});
+if (supabase) {
+  supabase.auth.onAuthStateChange(() => {
+    refreshAccount();
+  });
+} else {
+  showStatus("التطبيق يعمل، لكن تسجيل الدخول يحتاج إعداد مفاتيح Supabase في إعدادات البناء.");
+}
 
 refreshAccount();
 </script>
