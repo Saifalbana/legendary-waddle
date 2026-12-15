@@ -1,7 +1,8 @@
-import { supabase } from './supabase.js';
+import { requireSupabase } from './supabase.js';
 
 export async function signUp(email, password, username) {
-  const { data, error } = await supabase.auth.signUp({
+  const client = requireSupabase();
+  const { data, error } = await client.auth.signUp({
     email,
     password,
     options: {
@@ -14,56 +15,56 @@ export async function signUp(email, password, username) {
 }
 
 export async function signIn(email, password) {
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const client = requireSupabase();
+  const { data, error } = await client.auth.signInWithPassword({
     email,
     password
   });
 
   if (error) throw error;
-
   return data;
 }
 
 export async function signOut() {
-  const { error } = await supabase.auth.signOut();
+  const client = requireSupabase();
+  const { error } = await client.auth.signOut();
   if (error) throw error;
 }
 
 export async function getCurrentUser() {
-  const { data, error } = await supabase.auth.getSession();
+  const client = requireSupabase();
+  const { data, error } = await client.auth.getSession();
   if (error) throw error;
   return data.session?.user ?? null;
 }
 
 export async function getProfile(userId) {
-  const { data, error } = await supabase
+  const client = requireSupabase();
+  const { data, error } = await client
     .from('profiles')
     .select('id, username, display_name, avatar_url, coins')
     .eq('id', userId)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
   return data;
 }
-export async function testLiveKitToken() {
-  const { data, error } = await supabase.functions.invoke(
-    'livekit-token',
-    {
-      body: { roomName: 'lumora-test' }
-    }
-  );
+
+export async function testLiveKitToken(roomName = 'lumora-test') {
+  const client = requireSupabase();
+  const { data, error } = await client.functions.invoke('livekit-token', {
+    body: { roomName }
+  });
 
   if (error) throw error;
-
   if (!data?.token || !data?.url) {
     throw new Error('لم يتم استلام بيانات LiveKit كاملة');
   }
 
   return {
     connected: true,
-    roomName: data.roomName,
+    roomName: data.roomName || roomName,
     url: data.url,
-    tokenReceived: Boolean(data.token)
+    token: data.token
   };
 }
-
