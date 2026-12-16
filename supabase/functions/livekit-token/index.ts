@@ -2,6 +2,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { AccessToken } from "npm:livekit-server-sdk";
 
 const configuredOrigin = Deno.env.get("APP_ORIGIN")?.trim() ?? "";
+// Capacitor Android serves the bundled app from https://localhost by default.
+// Keep the configured web origin and explicitly allow the native WebView origin.
+const allowedOrigins = new Set([configuredOrigin, "https://localhost"].filter(Boolean));
 const baseHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -26,7 +29,7 @@ Deno.serve(async (req) => {
   if (origin && !configuredOrigin) {
     return response({ error: "Application origin is not configured" }, 503);
   }
-  if (origin && configuredOrigin && origin !== configuredOrigin) {
+  if (origin && !allowedOrigins.has(origin)) {
     return response({ error: "Origin not allowed" }, 403);
   }
   if (req.method === "OPTIONS") {
@@ -37,7 +40,7 @@ Deno.serve(async (req) => {
       status: 200,
       headers: {
         ...baseHeaders,
-        ...(origin ? { "Access-Control-Allow-Origin": origin } : {}),
+        ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
       },
     });
   }
