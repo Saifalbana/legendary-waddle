@@ -376,3 +376,12 @@ test('LiveKit Edge Function source contains valid line breaks and enforces origi
   assert.match(edge, /const allowedOrigins = new Set\(\[configuredOrigin, "https:\/\/localhost"\]/);
   assert.match(edge, /!allowedOrigins\.has\(origin\)/);
 });
+
+
+test('Supabase client normalizes project URLs and rejects missing credentials', () => {
+  const source = read('src/supabase.js');
+  assert.match(source, /new URL\(configuredUrl\.trim\(\)\)/);
+  assert.match(source, /supabaseUrl = parsed\.origin/);
+  assert.match(source, /Supabase JS expects the project root URL/);
+  assert.match(source, /VITE_SUPABASE_PUBLISHABLE_KEY/);
+});
