@@ -2,6 +2,9 @@ name: Deploy LUMORA LiveKit function
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - lumora/rebuild-foundation
 
 permissions:
   contents: read
