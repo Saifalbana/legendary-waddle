@@ -373,5 +373,6 @@ test('LiveKit Edge Function source contains valid line breaks and enforces origi
   const edge = read('supabase/functions/livekit-token/index.ts');
   assert.doesNotMatch(edge, /\\\\n/);
   assert.match(edge, /if \(origin && !configuredOrigin\) \{\n    return response/);
-  assert.match(edge, /origin !== configuredOrigin/);
+  assert.match(edge, /const allowedOrigins = new Set\(\[configuredOrigin, "https:\/\/localhost"\]/);
+  assert.match(edge, /!allowedOrigins\.has\(origin\)/);
 });
